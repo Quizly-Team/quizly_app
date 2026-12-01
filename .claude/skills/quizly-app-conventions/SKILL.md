@@ -43,6 +43,8 @@ docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋
 
 디렉터리는 **코드가 들어갈 때 만든다.** 빈 폴더를 미리 두지 않는다.
 
+공용 UI 컴포넌트는 `src/shared/ui/<컴포넌트>/` 폴더 하나에 컴포넌트, story, 그 컴포넌트만 쓰는 순수 로직과 테스트를 같이 둔다. 피그마의 한 프레임은 한 폴더다. 첫 예는 `src/shared/ui/badge/` (Badge 와 Badge/Notification) 다.
+
 ### 의존 규칙
 
 - `app/` to `features/` to `shared/` 단방향. feature 간 직접 import 금지. 공유가 필요하면 `shared/` 로 올린다
@@ -114,6 +116,9 @@ return bp === "tablet" ? <TabletHome /> : <PhoneHome />;
 - 비즈니스 로직은 훅으로 분리한다. 컴포넌트는 렌더링만
 - 컴포넌트 안에 컴포넌트를 중첩 정의하지 않는다
 - **플랫폼별로 화면을 가르지 않는다.** `.ios.tsx` / `.android.tsx` 는 쓰지 않는다
+- story 는 컴포넌트 옆 `<Component>.stories.tsx` 에 두고 title 은 `Components/<Component>` 다. 피그마 컴포넌트 세트의 variant 는 피그마와 같은 배치의 격자 story 로 그리는 것을 기본으로 한다. 피그마와 나란히 보기 쉽고 Chromatic 스냅샷이 variant 수만큼 늘지 않는다
+- 글자를 담은 박스의 피그마 고정 높이는 `height` 로 옮기지 않는다. 시스템 글자 크기를 키우면 글자를 자른다. 줄 높이와 세로 패딩으로 만들고, 그 합이 피그마 높이보다 작으면 `minHeight` 와 `justifyContent: "center"` 를 더한다. 글자가 없는 요소(점, 아이콘, 손잡이)는 `width`, `height` 를 토큰으로 준다 (예: Badge/Notification 의 Dot 8). `SPACING` 에 한 값으로 없는 크기는 `SPACING` 값의 합으로 쓰고 주석에 피그마 값을 적는다 (예: Badge Small 22 = `SPACING["20"] + SPACING["2"]`). `SPACING` 은 모두 짝수라 홀수 크기는 합으로도 못 만든다. 그때는 리터럴을 쓰지 말고 멈춰 사람에게 올린다
+- 누를 수 있는 요소의 `minHeight` 는 피그마 높이와 터치 최소값(위 "태블릿에서 폰으로" 표의 터치 타겟 행) 중 큰 쪽이다. 피그마 높이가 더 작아서 보이는 크기가 피그마와 달라지면 그 컴포넌트 계획이 디자이너에게 올린다
 
 ## 라이브러리 추가
 
