@@ -1,6 +1,7 @@
 import type { TextStyle } from "react-native";
 import { describe, expect, it } from "vitest";
 
+import app from "../../../app.json";
 import { COLORS, LAYOUT, OPACITY, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
 
 // 기대값은 전부 TOKENS_SHA 의 tokens.json 에서 센 값이다. theme.ts 를 보고 적지 않는다.
@@ -40,6 +41,7 @@ describe("theme", () => {
   it("TYPOGRAPHY 리프가 RN TextStyle 로 들어간다", () => {
     const style: TextStyle = TYPOGRAPHY["text-1rg"].regular;
     expect(style).toEqual({
+      fontFamily: "Pretendard",
       fontSize: 16,
       lineHeight: 24,
       letterSpacing: -0.06,
@@ -49,6 +51,28 @@ describe("theme", () => {
 
   it("TYPOGRAPHY variant 리프가 42개다", () => {
     expect(Object.values(TYPOGRAPHY).flatMap((group) => Object.values(group))).toHaveLength(42);
+  });
+
+  it("TYPOGRAPHY 가 쓰는 글꼴 face 가 app.json 에 전부 번들돼 있다", () => {
+    const used = new Set(
+      Object.values(TYPOGRAPHY).flatMap((group) =>
+        Object.values<TextStyle>(group).map((s) => `${s.fontFamily} ${s.fontWeight}`),
+      ),
+    );
+    expect(used).toEqual(
+      new Set(["Pretendard 400", "Pretendard 500", "Pretendard 600", "Pretendard 700"]),
+    );
+
+    const font = app.expo.plugins.find((p) => p[0] === "expo-font")?.[1];
+    if (typeof font !== "object") throw new Error("app.json 에 expo-font 플러그인 설정이 없다");
+    const android = font.android.fonts.flatMap((f) =>
+      f.fontDefinitions.map((d) => ({ face: `${f.fontFamily} ${d.weight}`, path: d.path })),
+    );
+    expect(
+      new Set(android.map((d) => d.face)),
+      "assets/fonts, app.json 의 expo-font, .storybook/preview.ts 를 같이 고친다",
+    ).toEqual(used);
+    expect([...font.ios.fonts].sort()).toEqual(android.map((d) => d.path).sort());
   });
 
   it("COLORS 가 시맨틱 색 50개를 참조까지 풀어 담는다", () => {

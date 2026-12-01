@@ -126,6 +126,7 @@ const walk = (node, keys) => {
     } else if (v.$type === "typography") {
       const t = v.$value;
       setPath(typography, at, {
+        fontFamily: deref(t.fontFamily),
         fontSize: deref(t.fontSize),
         lineHeight: deref(t.lineHeight),
         letterSpacing: deref(t.letterSpacing),
