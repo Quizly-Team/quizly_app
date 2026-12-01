@@ -136,18 +136,21 @@ export const OPACITY = {
 export const TYPOGRAPHY = {
   "text-3xl": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 56,
       lineHeight: 72,
       letterSpacing: -1.79,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 56,
       lineHeight: 72,
       letterSpacing: -1.79,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 56,
       lineHeight: 72,
       letterSpacing: -1.79,
@@ -156,18 +159,21 @@ export const TYPOGRAPHY = {
   },
   "text-2xl": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 40,
       lineHeight: 52,
       letterSpacing: -1.12,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 40,
       lineHeight: 52,
       letterSpacing: -1.12,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 40,
       lineHeight: 52,
       letterSpacing: -1.12,
@@ -176,18 +182,21 @@ export const TYPOGRAPHY = {
   },
   "text-1xl": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 32,
       lineHeight: 44,
       letterSpacing: -0.8,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 32,
       lineHeight: 44,
       letterSpacing: -0.8,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 32,
       lineHeight: 44,
       letterSpacing: -0.8,
@@ -196,18 +205,21 @@ export const TYPOGRAPHY = {
   },
   "text-3lg": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 28,
       lineHeight: 38,
       letterSpacing: -0.67,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 28,
       lineHeight: 38,
       letterSpacing: -0.67,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 28,
       lineHeight: 38,
       letterSpacing: -0.67,
@@ -216,18 +228,21 @@ export const TYPOGRAPHY = {
   },
   "text-2lg": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 24,
       lineHeight: 32,
       letterSpacing: -0.55,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 24,
       lineHeight: 32,
       letterSpacing: -0.55,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 24,
       lineHeight: 32,
       letterSpacing: -0.55,
@@ -236,18 +251,21 @@ export const TYPOGRAPHY = {
   },
   "text-1lg": {
     bold: {
+      fontFamily: "Pretendard",
       fontSize: 22,
       lineHeight: 30,
       letterSpacing: -0.42,
       fontWeight: "700",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 22,
       lineHeight: 30,
       letterSpacing: -0.42,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 22,
       lineHeight: 30,
       letterSpacing: -0.42,
@@ -256,18 +274,21 @@ export const TYPOGRAPHY = {
   },
   "text-2md": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 20,
       lineHeight: 28,
       letterSpacing: 0,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 20,
       lineHeight: 28,
       letterSpacing: 0,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 20,
       lineHeight: 28,
       letterSpacing: 0,
@@ -276,18 +297,21 @@ export const TYPOGRAPHY = {
   },
   "text-1md": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 18,
       lineHeight: 26,
       letterSpacing: -0.04,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 18,
       lineHeight: 26,
       letterSpacing: -0.04,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 18,
       lineHeight: 26,
       letterSpacing: -0.04,
@@ -296,18 +320,21 @@ export const TYPOGRAPHY = {
   },
   "text-1rg": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 16,
       lineHeight: 24,
       letterSpacing: -0.06,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 16,
       lineHeight: 24,
       letterSpacing: -0.06,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 16,
       lineHeight: 24,
       letterSpacing: -0.06,
@@ -316,18 +343,21 @@ export const TYPOGRAPHY = {
   },
   "text-3sm": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 15,
       lineHeight: 22,
       letterSpacing: -0.08,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 15,
       lineHeight: 22,
       letterSpacing: -0.08,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 15,
       lineHeight: 22,
       letterSpacing: -0.08,
@@ -336,18 +366,21 @@ export const TYPOGRAPHY = {
   },
   "text-2sm": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 14,
       lineHeight: 20,
       letterSpacing: -0.08,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 14,
       lineHeight: 20,
       letterSpacing: -0.08,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 14,
       lineHeight: 20,
       letterSpacing: -0.08,
@@ -356,18 +389,21 @@ export const TYPOGRAPHY = {
   },
   "text-1sm": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 13,
       lineHeight: 18,
       letterSpacing: -0.09,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 13,
       lineHeight: 18,
       letterSpacing: -0.09,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 13,
       lineHeight: 18,
       letterSpacing: -0.09,
@@ -376,18 +412,21 @@ export const TYPOGRAPHY = {
   },
   "text-2xs": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 12,
       lineHeight: 16,
       letterSpacing: -0.1,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 12,
       lineHeight: 16,
       letterSpacing: -0.1,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 12,
       lineHeight: 16,
       letterSpacing: -0.1,
@@ -396,18 +435,21 @@ export const TYPOGRAPHY = {
   },
   "text-1xs": {
     semibold: {
+      fontFamily: "Pretendard",
       fontSize: 10,
       lineHeight: 12,
       letterSpacing: -0.1,
       fontWeight: "600",
     },
     medium: {
+      fontFamily: "Pretendard",
       fontSize: 10,
       lineHeight: 12,
       letterSpacing: -0.1,
       fontWeight: "500",
     },
     regular: {
+      fontFamily: "Pretendard",
       fontSize: 10,
       lineHeight: 12,
       letterSpacing: -0.1,
