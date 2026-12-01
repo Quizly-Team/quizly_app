@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "lucide-react-native",
+            "message": "아이콘은 src/shared/ui/icon/Icon.tsx 의 Icon 으로 그린다"
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["lucide-react-native/**"],
+            "message": "아이콘은 src/shared/ui/icon/Icon.tsx 의 Icon 으로 그린다"
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/ui/icon/Icon.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "lucide-react-native",
+                "message": "루트 import 는 아이콘 전부를 번들에 싣는다. lucide-react-native/icons/<name> 으로 가져온다"
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "배럴 import 는 아이콘 전부를 번들에 싣는다. lucide-react-native/icons/<name> 으로 가져온다"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

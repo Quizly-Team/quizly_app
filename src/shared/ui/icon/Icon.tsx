@@ -1,0 +1,51 @@
+// 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import CircleX from "lucide-react-native/icons/circle-x";
+import Menu from "lucide-react-native/icons/menu";
+import Minus from "lucide-react-native/icons/minus";
+import PanelRight from "lucide-react-native/icons/panel-right";
+import Search from "lucide-react-native/icons/search";
+import X from "lucide-react-native/icons/x";
+
+import { COLORS } from "../../constants/theme";
+
+// 지금 컴포넌트가 쓰는 것만 등록한다. 키는 피그마 Icon/<name> 의 <name> 이고 lucide 이름과 같다
+export const ICONS = {
+  check: Check,
+  "chevron-down": ChevronDown,
+  "circle-check": CircleCheck,
+  "circle-x": CircleX,
+  menu: Menu,
+  minus: Minus,
+  "panel-right": PanelRight,
+  search: Search,
+  x: X,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+// 피그마 Icon 페이지(62:2)의 Weight. lucide 기본값 2 를 두면 전부 Bold 가 된다
+export const ICON_STROKE = { regular: 1.5, bold: 2 } as const;
+
+// 피그마 Icon / Size (62:857). 토큰에 아이콘 크기가 없어 여기 둔다
+export const ICON_SIZE = [14, 16, 20, 24, 28, 32, 40] as const;
+
+interface IconProps {
+  name: IconName;
+  size?: (typeof ICON_SIZE)[number];
+  color?: string;
+  weight?: keyof typeof ICON_STROKE;
+}
+
+// 기본값은 피그마 Icon 의 기본 인스턴스와 같다. 24, gray/normal, Regular
+export function Icon({
+  name,
+  size = 24,
+  color = COLORS.gray.normal,
+  weight = "regular",
+}: IconProps) {
+  const Glyph = ICONS[name];
+  return <Glyph size={size} color={color} strokeWidth={ICON_STROKE[weight]} />;
+}
