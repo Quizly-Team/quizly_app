@@ -8,11 +8,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 2. **Foundations** 에 색, 타이포, 간격, 라운딩, 아이콘이 있다. 앞의 넷은 앱의 `src/shared/constants/theme.ts` 를 그대로 그린 것이라 피그마 Variables, Styles 와 나란히 놓고 본다. 토큰마다 이름과 값이 글자로 붙어 있어 피그마의 숫자와 바로 맞대 본다. 아이콘은 컴포넌트가 쓰는 것만 등록해서 피그마 Icon 페이지의 78종보다 적다. 피그마 Icon 페이지와 나란히 놓고 모양과 굵기를 본다
 3. **빠져 보이는 것이 정상인 항목.**
    - `Quizly-Team/frontend@d9f02130e111aabcb2cb7b32829982f3767a4b7a` 의 `tokens.json` 에는 피그마에만 있는 `glass/tint`, `glass/highlight`, `shadow/sheet`, `glass` effect style 이 없어서 안 보인다. `theme.ts` 머리의 SHA 가 이 SHA 와 다르면 이 목록은 그 SHA 에 대해 확인되지 않은 것이다
-   - 앱이 일부러 내보내지 않는 그림자(boxShadow) 토큰, 다크 모드는 안 보인다
+   - 앱이 일부러 내보내지 않는 그림자(boxShadow) 토큰은 안 보인다
 
    그 밖에 빠지거나 값이 다른 것이 리뷰 대상이다
 
-4. **이 링크에서 리뷰하는 것:** 색 값, 간격과 라운딩 크기, 글꼴과 글자 크기와 굵기와 줄 높이, 아이콘 모양과 선 굵기. 컴포넌트가 생기면 배치와 태블릿, 폰 전환
+4. **이 링크에서 리뷰하는 것:** 색 값, 간격과 라운딩 크기, 글꼴과 글자 크기와 굵기와 줄 높이, 아이콘 모양과 선 굵기. 컴포넌트가 생기면 배치와 태블릿, 폰 전환. 다크 모드는 story 위 툴바에서 `light` 라고 적힌 버튼을 눌러 `dark` 를 고르고 피그마 Dark 모드와 나란히 본다. Typography, Spacing, Radius 는 색이 주제가 아니라 라이트로만 본다
 5. **이 링크에서 리뷰하지 않는 것:** 아래 표의 네 항목. 기기에서 본다
 
 | 지점                            | 웹 Storybook                                                                                            | 기기                                         |

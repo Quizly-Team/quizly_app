@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { themed } from "../../theme/themed";
 
 export type BadgeSize = "large" | "small";
 export type BadgeVariant = "subtle" | "solid";
@@ -18,22 +19,23 @@ const tone = (surface: string, label: string) =>
   StyleSheet.create({ surface: { backgroundColor: surface }, label: { color: label } });
 
 // 같은 hex 의 토큰이 여럿이면 뜻이 맞는 이름을 골랐다 (docs/ai/plan/18.md Step 0-2)
-const TONES: Record<BadgeVariant, Record<BadgeColor, ReturnType<typeof tone>>> = {
+const useTones = themed((c): Record<BadgeVariant, Record<BadgeColor, ReturnType<typeof tone>>> => ({
   subtle: {
-    gray: tone(COLORS.fill.alternative, COLORS.gray.neutral),
-    primary: tone(COLORS.primary.subtle, COLORS.primary.normal),
-    positive: tone(COLORS.status.positive.subtle, COLORS.status.positive.normal),
-    negative: tone(COLORS.status.negative.subtle, COLORS.status.negative.normal),
-    cautionary: tone(COLORS.status.cautionary.subtle, COLORS.status.cautionary.strong),
+    gray: tone(c.fill.alternative, c.gray.neutral),
+    primary: tone(c.primary.subtle, c.primary.normal),
+    positive: tone(c.status.positive.subtle, c.status.positive.normal),
+    negative: tone(c.status.negative.subtle, c.status.negative.normal),
+    cautionary: tone(c.status.cautionary.subtle, c.status.cautionary.strong),
   },
   solid: {
-    gray: tone(COLORS.inverse.normal, COLORS.static.white),
-    primary: tone(COLORS.primary.normal, COLORS.static.white),
-    positive: tone(COLORS.status.positive.normal, COLORS.static.white),
-    negative: tone(COLORS.status.negative.normal, COLORS.static.white),
-    cautionary: tone(COLORS.status.cautionary.normal, COLORS.static.black),
+    // 반전 면이라 다크에서 흰 면이 된다. static.white 면 흰 면에 흰 글자다 (docs/ai/plan/24.md Step 0-4)
+    gray: tone(c.inverse.normal, c.background.normal),
+    primary: tone(c.primary.normal, c.static.white),
+    positive: tone(c.status.positive.normal, c.static.white),
+    negative: tone(c.status.negative.normal, c.static.white),
+    cautionary: tone(c.status.cautionary.normal, c.static.black),
   },
-};
+}));
 
 // 고정 height 는 글자 확대 때 글자를 자른다. 높이는 줄 높이와 세로 패딩으로, 모자라면 minHeight 로 만든다
 const SIZES = {
@@ -54,7 +56,7 @@ const SIZES = {
 };
 
 export function Badge({ label, size = "large", variant = "subtle", color = "gray" }: BadgeProps) {
-  const { surface, label: labelColor } = TONES[variant][color];
+  const { surface, label: labelColor } = useTones()[variant][color];
   return (
     <View style={[styles.badge, SIZES[size].box, surface]}>
       <Text numberOfLines={1} style={[SIZES[size].label, labelColor]}>

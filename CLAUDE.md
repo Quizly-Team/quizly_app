@@ -83,6 +83,7 @@ src/app/            expo-router. 라우팅과 화면만. 비즈니스 로직 금
 src/features/       기능 단위 모듈
 src/shared/
   layout/           브레이크포인트
+  theme/            색을 시스템 모드로 고르는 themed
   constants/        theme.ts (생성물)
   api/ lib/ ui/
 docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋에 넣는다

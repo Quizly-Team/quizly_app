@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 
+import { themed } from "../theme/themed";
 import { groupColors } from "./flattenColors";
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
+import { COLOR_SCHEMES, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
 
 const meta = { title: "Foundations" } satisfies Meta;
 
@@ -10,10 +11,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+// 색이 주제가 아닌 story 는 다크를 찍지 않는다 (.storybook/preview.tsx 의 modes)
+const LIGHT_ONLY = { chromatic: { modes: { dark: { disable: true } } } };
+
 // 값을 글자로 같이 쓴다. 값이 바뀌면 도형 모양과 상관없이 스냅샷 diff 가 난다
-const COLOR_SECTIONS = groupColors(COLORS).map(([parent, leaves]) => ({
-  parent,
-  cards: leaves.map(([name, value]) => ({ name, value, style: { backgroundColor: value } })),
+const usePalette = themed((c) => ({
+  sections: groupColors(c).map(([parent, leaves]) => ({
+    parent,
+    cards: leaves.map(([name, value]) => ({ name, value, style: { backgroundColor: value } })),
+  })),
+  ...StyleSheet.create({ border: { borderColor: c.line.normal }, text: { color: c.gray.normal } }),
 }));
 
 const TYPOGRAPHY_ITEMS = Object.entries(TYPOGRAPHY).flatMap(([size, weights]) =>
@@ -64,15 +71,14 @@ const styles = StyleSheet.create({
   card: {
     width: SPACING["80"],
   },
-  // 흰 견본 3개가 흰 배경에서 보이게 테두리를 준다
+  // 바탕과 같은 색의 견본이 보이게 테두리를 준다
   swatch: {
     width: SPACING["80"],
     height: SPACING["80"],
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.line.normal,
   },
   fill: {
-    backgroundColor: COLORS.primary.normal,
+    backgroundColor: COLOR_SCHEMES.light.primary.normal,
   },
   // 변 80 에서만 RADIUS 8개가 모두 다른 모양이다. 48 이면 xl, 2xl, full 이 같은 원이다
   radiusBox: {
@@ -81,28 +87,32 @@ const styles = StyleSheet.create({
   },
 });
 
-export const Colors: Story = {
-  render: () => (
+function Palette() {
+  const palette = usePalette();
+  return (
     <View style={styles.sections}>
-      {COLOR_SECTIONS.map((section) => (
+      {palette.sections.map((section) => (
         <View key={section.parent} style={styles.section}>
-          <Text style={TYPOGRAPHY["text-1md"].semibold}>{section.parent}</Text>
+          <Text style={[TYPOGRAPHY["text-1md"].semibold, palette.text]}>{section.parent}</Text>
           <View style={styles.cards}>
             {section.cards.map((card) => (
               <View key={card.name} style={styles.card}>
-                <View style={[styles.swatch, card.style]} />
-                <Text style={TYPOGRAPHY["text-2xs"].regular}>{card.name}</Text>
-                <Text style={TYPOGRAPHY["text-2xs"].regular}>{card.value}</Text>
+                <View style={[styles.swatch, palette.border, card.style]} />
+                <Text style={[TYPOGRAPHY["text-2xs"].regular, palette.text]}>{card.name}</Text>
+                <Text style={[TYPOGRAPHY["text-2xs"].regular, palette.text]}>{card.value}</Text>
               </View>
             ))}
           </View>
         </View>
       ))}
     </View>
-  ),
-};
+  );
+}
+
+export const Colors: Story = { render: () => <Palette /> };
 
 export const Typography: Story = {
+  parameters: LIGHT_ONLY,
   render: () => (
     <View style={styles.column}>
       {TYPOGRAPHY_ITEMS.map((item) => (
@@ -115,6 +125,7 @@ export const Typography: Story = {
 };
 
 export const Spacing: Story = {
+  parameters: LIGHT_ONLY,
   render: () => (
     <View style={styles.flow}>
       {SPACING_ITEMS.map((item) => (
@@ -128,6 +139,7 @@ export const Spacing: Story = {
 };
 
 export const Radius: Story = {
+  parameters: LIGHT_ONLY,
   render: () => (
     <View style={styles.flow}>
       {RADIUS_ITEMS.map((item) => (
