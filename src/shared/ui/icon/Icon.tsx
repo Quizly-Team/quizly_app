@@ -1,6 +1,7 @@
 // 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import CircleX from "lucide-react-native/icons/circle-x";
 import Menu from "lucide-react-native/icons/menu";
@@ -15,6 +16,7 @@ import { themed } from "../../theme/themed";
 export const ICONS = {
   check: Check,
   "chevron-down": ChevronDown,
+  "chevron-up": ChevronUp,
   "circle-check": CircleCheck,
   "circle-x": CircleX,
   menu: Menu,
