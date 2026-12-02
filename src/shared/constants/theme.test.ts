@@ -2,13 +2,18 @@ import type { TextStyle } from "react-native";
 import { describe, expect, it } from "vitest";
 
 import app from "../../../app.json";
-import { COLORS, LAYOUT, OPACITY, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
+import { COLOR_SCHEMES, LAYOUT, OPACITY, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
 
 // 기대값은 전부 TOKENS_SHA 의 tokens.json 에서 센 값이다. theme.ts 를 보고 적지 않는다.
 
 function countLeaves(node: unknown): number {
   if (typeof node !== "object" || node === null) return 1;
   return Object.values(node).reduce<number>((n, v) => n + countLeaves(v), 0);
+}
+
+function leafPaths(node: unknown, path = ""): [string, unknown][] {
+  if (typeof node !== "object" || node === null) return [[path, node]];
+  return Object.entries(node).flatMap(([k, v]) => leafPaths(v, path ? `${path}.${k}` : k));
 }
 
 describe("theme", () => {
@@ -70,18 +75,49 @@ describe("theme", () => {
     );
     expect(
       new Set(android.map((d) => d.face)),
-      "assets/fonts, app.json 의 expo-font, .storybook/preview.ts 를 같이 고친다",
+      "assets/fonts, app.json 의 expo-font, .storybook/preview.tsx 를 같이 고친다",
     ).toEqual(used);
     expect([...font.ios.fonts].sort()).toEqual(android.map((d) => d.path).sort());
   });
 
-  it("COLORS 가 시맨틱 색 50개를 참조까지 풀어 담는다", () => {
-    expect(countLeaves(COLORS)).toBe(50);
-    expect(Object.keys(COLORS)).toHaveLength(12);
-    expect(COLORS.primary.normal).toBe("#30a10e");
-    expect(COLORS.fill.assistive).toBe("#5555550f");
-    expect(COLORS.interaction.primary.pressed).toBe("#30a10e24");
-    expect(COLORS.status.positive.normal).toBe("#2473fc");
+  it("COLOR_SCHEMES.light 가 시맨틱 색 50개를 참조까지 풀어 담는다", () => {
+    const light = COLOR_SCHEMES.light;
+    expect(countLeaves(light)).toBe(50);
+    expect(Object.keys(light)).toHaveLength(12);
+    expect(light.primary.normal).toBe("#30a10e");
+    expect(light.fill.assistive).toBe("#5555550f");
+    expect(light.interaction.primary.pressed).toBe("#30a10e24");
+    expect(light.status.positive.normal).toBe("#2473fc");
+  });
+
+  it("COLOR_SCHEMES.dark 가 light 와 같은 키 50개를 다크 세트 값으로 담는다", () => {
+    const { light, dark } = COLOR_SCHEMES;
+    const keys = (tree: unknown) => new Set(leafPaths(tree).map(([p]) => p));
+    expect(keys(dark)).toEqual(keys(light));
+    expect(dark.gray.normal).toBe("#f7f7f7");
+    expect(dark.background.normal).toBe("#1a1a1a");
+    expect(dark.inverse.normal).toBe("#ffffff");
+    expect(dark.fill.alternative).toBe("#ffffff0f");
+    expect(dark.shadow.key).toBe("#00000000");
+  });
+
+  // 다크 세트가 라이트와 같은 값을 둔 키다 (docs/ai/plan/24.md Step 0-1). 생성기가 다크 자리에 라이트를 내면 50개가 되어 깨진다
+  it("light 와 dark 의 값이 같은 키는 9개다", () => {
+    const dark = new Map(leafPaths(COLOR_SCHEMES.dark));
+    const same = leafPaths(COLOR_SCHEMES.light)
+      .filter(([p, v]) => dark.get(p) === v)
+      .map(([p]) => p);
+    expect(same).toEqual([
+      "primary.normal",
+      "primary.strong",
+      "primary.heavy",
+      "static.white",
+      "static.black",
+      "status.negative.normal",
+      "status.negative.strong",
+      "status.negative.heavy",
+      "status.cautionary.normal",
+    ]);
   });
 
   // touch-min 목표는 44 (Apple HIG) 이고 현재 토큰은 40 이다. 미결은 §6-1.

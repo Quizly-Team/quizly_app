@@ -1,94 +1,185 @@
 // 자동 생성 파일이다. 직접 수정하지 않는다.
 // 소스: Quizly-Team/frontend@d9f02130e111aabcb2cb7b32829982f3767a4b7a tokens/tokens.json
 // 생성: npm run tokens:build
-// colors 50, typography 42, spacing 12, radius 8, opacity 11, layout 4. 버린 리프 boxShadow 3, fontSizes 14, letterSpacing 12, paragraphSpacing 1, textCase 1, textDecoration 1, dimension 1
+// colors 50 (light, dark 각각), typography 42, spacing 12, radius 8, opacity 11, layout 4. 버린 리프 boxShadow 3, fontSizes 14, letterSpacing 12, paragraphSpacing 1, textCase 1, textDecoration 1, dimension 1
 
-export const COLORS = {
-  primary: {
-    normal: "#30a10e",
-    strong: "#327f21",
-    heavy: "#2a641e",
-    subtle: "#f6fbf4",
-  },
-  static: {
-    white: "#ffffff",
-    black: "#000000",
-  },
-  gray: {
-    normal: "#222222",
-    neutral: "#333333",
-    alternative: "#777777",
-    assistive: "#9e9e9e",
-    disable: "#b7b7b7",
-  },
-  background: {
-    normal: "#ffffff",
-    alternative: "#f7f7f7",
-    elevated: "#ffffff",
-  },
-  fill: {
-    assistive: "#5555550f",
-    alternative: "#1111110f",
-    disable: "#1111111a",
-    border: "#11111124",
-    strong: "#b7b7b780",
-  },
-  interaction: {
-    neutral: {
-      hover: "#1111110f",
-      pressed: "#11111124",
-    },
+// 시스템 모드별 색. 컴포넌트는 직접 import 하지 않고 src/shared/theme/themed.ts 로 꺼낸다
+export const COLOR_SCHEMES = {
+  light: {
     primary: {
-      hover: "#30a10e0f",
-      pressed: "#30a10e24",
+      normal: "#30a10e",
+      strong: "#327f21",
+      heavy: "#2a641e",
+      subtle: "#f6fbf4",
+    },
+    static: {
+      white: "#ffffff",
+      black: "#000000",
+    },
+    gray: {
+      normal: "#222222",
+      neutral: "#333333",
+      alternative: "#777777",
+      assistive: "#9e9e9e",
+      disable: "#b7b7b7",
+    },
+    background: {
+      normal: "#ffffff",
+      alternative: "#f7f7f7",
+      elevated: "#ffffff",
+    },
+    fill: {
+      assistive: "#5555550f",
+      alternative: "#1111110f",
+      disable: "#1111111a",
+      border: "#11111124",
+      strong: "#b7b7b780",
+    },
+    interaction: {
+      neutral: {
+        hover: "#1111110f",
+        pressed: "#11111124",
+      },
+      primary: {
+        hover: "#30a10e0f",
+        pressed: "#30a10e24",
+      },
+    },
+    inverse: {
+      heavy: "#333333",
+      strong: "#222222",
+      normal: "#111111",
+    },
+    line: {
+      normal: "#1111111a",
+      strong: "#9e9e9e80",
+    },
+    status: {
+      positive: {
+        normal: "#2473fc",
+        strong: "#0053e2",
+        subtle: "#f0f6ff",
+      },
+      negative: {
+        normal: "#ff243e",
+        strong: "#c10025",
+        heavy: "#9f041f",
+        subtle: "#fef2f1",
+      },
+      cautionary: {
+        normal: "#facb2f",
+        strong: "#a56000",
+        subtle: "#fdfce8",
+      },
+      informative: {
+        normal: "#2473fc",
+        strong: "#0053e2",
+        subtle: "#f0f6ff",
+      },
+    },
+    dimmer: {
+      normal: "#00000080",
+      weak: "#0000004d",
+    },
+    highlight: {
+      yellow: "#fce0234d",
+      green: "#9dec8d4d",
+      blue: "#9bc1ff4d",
+      pink: "#fda5d54d",
+    },
+    shadow: {
+      ambient: "#1a1a1a0f",
+      key: "#1a1a1a1a",
+      "key-strong": "#1a1a1a24",
     },
   },
-  inverse: {
-    heavy: "#333333",
-    strong: "#222222",
-    normal: "#111111",
-  },
-  line: {
-    normal: "#1111111a",
-    strong: "#9e9e9e80",
-  },
-  status: {
-    positive: {
-      normal: "#2473fc",
-      strong: "#0053e2",
-      subtle: "#f0f6ff",
+  dark: {
+    primary: {
+      normal: "#30a10e",
+      strong: "#327f21",
+      heavy: "#2a641e",
+      subtle: "#4dc53224",
     },
-    negative: {
-      normal: "#ff243e",
-      strong: "#c10025",
-      heavy: "#9f041f",
-      subtle: "#fef2f1",
+    static: {
+      white: "#ffffff",
+      black: "#000000",
     },
-    cautionary: {
-      normal: "#facb2f",
-      strong: "#a56000",
-      subtle: "#fdfce8",
+    gray: {
+      normal: "#f7f7f7",
+      neutral: "#dfdfdf",
+      alternative: "#9e9e9e",
+      assistive: "#777777",
+      disable: "#555555",
     },
-    informative: {
-      normal: "#2473fc",
-      strong: "#0053e2",
-      subtle: "#f0f6ff",
+    background: {
+      normal: "#1a1a1a",
+      alternative: "#111111",
+      elevated: "#222222",
     },
-  },
-  dimmer: {
-    normal: "#00000080",
-    weak: "#0000004d",
-  },
-  highlight: {
-    yellow: "#fce0234d",
-    green: "#9dec8d4d",
-    blue: "#9bc1ff4d",
-    pink: "#fda5d54d",
-  },
-  shadow: {
-    ambient: "#1a1a1a0f",
-    key: "#1a1a1a1a",
-    "key-strong": "#1a1a1a24",
+    fill: {
+      assistive: "#dfdfdf0f",
+      alternative: "#ffffff0f",
+      disable: "#ffffff1a",
+      border: "#ffffff24",
+      strong: "#9e9e9e80",
+    },
+    interaction: {
+      neutral: {
+        hover: "#ffffff0f",
+        pressed: "#ffffff24",
+      },
+      primary: {
+        hover: "#4dc5321a",
+        pressed: "#4dc53224",
+      },
+    },
+    inverse: {
+      heavy: "#dfdfdf",
+      strong: "#efefef",
+      normal: "#ffffff",
+    },
+    line: {
+      normal: "#ffffff1a",
+      strong: "#b7b7b74d",
+    },
+    status: {
+      positive: {
+        normal: "#4f8fff",
+        strong: "#9bc1ff",
+        subtle: "#4f8fff24",
+      },
+      negative: {
+        normal: "#ff243e",
+        strong: "#c10025",
+        heavy: "#9f041f",
+        subtle: "#ff646524",
+      },
+      cautionary: {
+        normal: "#facb2f",
+        strong: "#fdf186",
+        subtle: "#facb2f24",
+      },
+      informative: {
+        normal: "#4f8fff",
+        strong: "#9bc1ff",
+        subtle: "#4f8fff24",
+      },
+    },
+    dimmer: {
+      normal: "#00000099",
+      weak: "#00000066",
+    },
+    highlight: {
+      yellow: "#facb2f4d",
+      green: "#4dc5324d",
+      blue: "#4f8fff4d",
+      pink: "#fb64b64d",
+    },
+    shadow: {
+      ambient: "#00000000",
+      key: "#00000000",
+      "key-strong": "#00000000",
+    },
   },
 } as const;
 

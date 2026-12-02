@@ -77,10 +77,13 @@ const merge = (a, b) => {
   return out;
 };
 
-// 참조 해석 전용 트리. 출력에 쓰지 않는다.
-const tree = TOKEN_SET_ORDER.filter((s) => s !== DARK).reduce((acc, s) => merge(acc, raw[s]), {});
+// 참조 해석 전용 트리. 출력에 쓰지 않는다. 라이트와 다크가 같은 키를 가져서 한 트리에 같이 넣지 않는다.
+const treeWithout = (skip) =>
+  TOKEN_SET_ORDER.filter((s) => s !== skip).reduce((acc, s) => merge(acc, raw[s]), {});
+const lightTree = treeWithout(DARK);
+const darkTree = treeWithout(LIGHT);
 
-const deref = (v, depth = 0) => {
+const deref = (v, tree = lightTree, depth = 0) => {
   const m = /^\{([^}]+)\}$/.exec(String(v).trim());
   if (!m) return v;
   if (depth > DEREF_MAX_DEPTH) throw new Error(`참조 깊이 ${DEREF_MAX_DEPTH} 초과: ${v}`);
@@ -88,7 +91,7 @@ const deref = (v, depth = 0) => {
     .split(".")
     .reduce((n, k) => (typeof n === "object" && n !== null ? n[k] : undefined), tree);
   if (!isLeaf(node)) throw new Error(`풀리지 않는 참조: ${v}`);
-  return deref(node.$value, depth + 1);
+  return deref(node.$value, tree, depth + 1);
 };
 
 const fontWeight = (v) => {
@@ -140,6 +143,36 @@ const walk = (node, keys) => {
 };
 walk(raw[LIGHT], []);
 
+// 다크 세트는 색만 갖는다. 색이 아닌 리프가 오면 출력에서 조용히 빠지지 않게 멈춘다.
+const darkColors = {};
+const walkDark = (node, keys) => {
+  for (const [k, v] of Object.entries(node)) {
+    if (k.startsWith("$")) continue;
+    if (!isLeaf(v)) {
+      walkDark(v, [...keys, k]);
+      continue;
+    }
+    const at = [...keys, k];
+    if (v.$type !== "color")
+      throw new Error(`${DARK} 의 색이 아닌 $type "${v.$type}": ${at.join(".")}`);
+    setPath(darkColors, at, deref(v.$value, darkTree));
+  }
+};
+walkDark(raw[DARK], []);
+
+// 한쪽에만 있는 색은 그 모드에서 undefined 가 된다. 키가 1:1 이 아니면 멈춘다.
+const colorPaths = (o, keys = []) =>
+  Object.entries(o).flatMap(([k, v]) =>
+    typeof v === "object" ? colorPaths(v, [...keys, k]) : [[...keys, k].join(".")],
+  );
+const lightPaths = colorPaths(colors);
+const darkPaths = colorPaths(darkColors);
+const missing = lightPaths.filter((p) => !darkPaths.includes(p));
+const extra = darkPaths.filter((p) => !lightPaths.includes(p));
+if (missing.length || extra.length) {
+  throw new Error(`${DARK} 의 색 키가 ${LIGHT} 와 다르다. 빠짐 [${missing}] 남음 [${extra}]`);
+}
+
 const scalar = (set) =>
   Object.fromEntries(
     Object.values(raw[set]).flatMap((group) =>
@@ -164,7 +197,7 @@ assertSpacingStep(Object.values(spacing));
 
 const count = (o) => Object.keys(o).length;
 const summary =
-  `colors ${colorCount}, typography ${typographyCount}, spacing ${count(spacing)}, radius ${count(radius)}, ` +
+  `colors ${colorCount} (light, dark 각각), typography ${typographyCount}, spacing ${count(spacing)}, radius ${count(radius)}, ` +
   `opacity ${count(opacity)}, layout ${count(layout)}. 버린 리프 ` +
   Object.entries(dropped)
     .map(([type, n]) => `${type} ${n}`)
@@ -193,7 +226,8 @@ const out = [
   "// 생성: npm run tokens:build",
   `// ${summary}`,
   "",
-  exportConst("COLORS", colors),
+  "// 시스템 모드별 색. 컴포넌트는 직접 import 하지 않고 src/shared/theme/themed.ts 로 꺼낸다",
+  exportConst("COLOR_SCHEMES", { light: colors, dark: darkColors }),
   exportConst("SPACING", spacing),
   exportConst("RADIUS", radius),
   "// 토큰은 퍼센트, RN 의 opacity 는 0..1 이라 100 으로 나눴다",

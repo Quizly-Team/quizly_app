@@ -9,7 +9,7 @@ import PanelRight from "lucide-react-native/icons/panel-right";
 import Search from "lucide-react-native/icons/search";
 import X from "lucide-react-native/icons/x";
 
-import { COLORS } from "../../constants/theme";
+import { themed } from "../../theme/themed";
 
 // 지금 컴포넌트가 쓰는 것만 등록한다. 키는 피그마 Icon/<name> 의 <name> 이고 lucide 이름과 같다
 export const ICONS = {
@@ -39,13 +39,11 @@ interface IconProps {
   weight?: keyof typeof ICON_STROKE;
 }
 
+const useDefaultColor = themed((c) => c.gray.normal);
+
 // 기본값은 피그마 Icon 의 기본 인스턴스와 같다. 24, gray/normal, Regular
-export function Icon({
-  name,
-  size = 24,
-  color = COLORS.gray.normal,
-  weight = "regular",
-}: IconProps) {
+export function Icon({ name, size = 24, color, weight = "regular" }: IconProps) {
+  const defaultColor = useDefaultColor();
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color} strokeWidth={ICON_STROKE[weight]} />;
+  return <Glyph size={size} color={color ?? defaultColor} strokeWidth={ICON_STROKE[weight]} />;
 }

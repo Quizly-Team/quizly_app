@@ -36,6 +36,7 @@ src/app/            expo-router. 라우팅과 화면만. 비즈니스 로직 금
 src/features/       기능 단위 모듈
 src/shared/
   layout/           브레이크포인트
+  theme/            색을 시스템 모드로 고르는 themed
   constants/        theme.ts (생성물)
   api/ lib/ ui/
 docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋에 넣는다
@@ -73,6 +74,30 @@ curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/compare/dev...desig
 
 ⚠️ **미해결.** `layout.touch-min` 이 40 인데 Apple HIG 는 44pt, Material 은 48dp 를 요구한다. 설계 문서 5.4.1 이 디자이너 확인 항목으로 올려둔 상태다. `theme.test.ts` 는 현재 값 40 을 고정한다. `TOKENS_SHA` 를 올린 PR 에서 토큰이 44 이상이면 그 테스트가 깨지고 그때 44 하한 단언으로 교체한다. 게이트는 이 미결 때문에 빨개지지 않는다 (2026-11-13 사람 결정 (a), `docs/ai/plan/1.md` §6-9). 토큰을 올리는 게 해결이다.
 
+### 색과 시스템 모드
+
+`theme.ts` 의 `COLOR_SCHEMES` 는 `light`, `dark` 두 팔레트이고 키가 1:1 이다. 1:1 이 아니면 `tokens:build` 가 멈춘다. 앱 안에 모드 선택은 없고 시스템 설정을 따른다 (피그마 방침). 컴포넌트는 색을 `src/shared/theme/themed.ts` 의 `themed` 로만 꺼낸다. 모드마다 한 번 만들어 두고 렌더에서는 고르기만 하므로 `StyleSheet.create` 규칙이 그대로다.
+
+```tsx
+const useStyles = themed((c) =>
+  StyleSheet.create({ box: { backgroundColor: c.background.normal } }),
+);
+
+export function Box() {
+  const styles = useStyles();
+  return <View style={styles.box} />;
+}
+```
+
+| 규칙 | 이유 |
+| --- | --- |
+| 컴포넌트에서 `COLOR_SCHEMES` 를 import 하지 않는다. 예외는 `.storybook/preview.tsx`, `theme.test.ts`, story 의 라이트 전용 값 | 다크에서 조용히 라이트로 남는다 |
+| 컴포넌트와 다크를 찍는 story 의 글자에는 색을 준다. 색 없는 `Text` 는 `LIGHT_ONLY` story 에만 남는다 | 기본 글자색이 검정이라 다크 바탕에서 안 보인다. Chromatic 다크 스냅샷에서 드러난다 |
+| `ColorSchemeOverride` 는 `.storybook/preview.tsx` 만 쓴다. 모드에 따라 모양이 달라야 하면 `useColorScheme` 을 직접 부르지 않고 `themed` 를 거친다 | 덮은 값은 `themed` 안에서만 읽힌다. 직접 부르면 Chromatic 다크 스냅샷에서 그 부분만 라이트로 찍힌다 |
+| `themed` 가 준 훅은 `use` 로 시작하는 이름에 담고 early return 앞에서 부른다 | 훅 규칙 |
+| 피그마 hex 로 토큰을 찾을 때 다크 값까지 맞는 토큰을 고른다. 라이트 hex 가 같아도 다크에서 갈라지는 쌍이 있다 (`static.white` 와 `background.normal`, `background.elevated`. `gray.normal` 과 `inverse.strong`) | 라이트 스냅샷은 같아서 리뷰에서 안 보인다. Badge Solid Gray 가 그랬다 (`docs/ai/plan/24.md` Step 0-4) |
+| 화면 바탕과 내비게이션 테마(헤더)는 아직 모드를 따르지 않는다 | 앱 셸 다크는 따로 한다 (`docs/ai/plan/24.md` §2). 그 작업이 이 행을 고친다 |
+
 ## 아이콘
 
 피그마 Icon 페이지(`62:2`)가 Lucide 에서 고른 세트다. 이름은 Lucide 원본과 같다.
@@ -82,7 +107,7 @@ curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/compare/dev...desig
 | 그리기 | `src/shared/ui/icon/Icon.tsx` 의 `Icon` 으로만 그린다. lucide 를 직접 import 하면 lint 가 막는다 (`.oxlintrc.json`). 직접 쓰면 선 굵기가 lucide 기본값 2, 곧 Bold 가 된다 |
 | 등록 | `ICONS` 에는 컴포넌트가 지금 쓰는 아이콘만 있다. 새 아이콘이 필요한 컴포넌트 작업이 그 PR 에서 `lucide-react-native/icons/<name>` import 한 줄과 키 한 줄을 더한다. 이름은 피그마 `Icon/<name>` 그대로다. 피그마 세트 밖이거나 자체 제작 아이콘이면 사람에게 올린다 |
 | 크기 | 아이콘 크기는 `ICON_SIZE` 에서만 꺼내 `Icon` 의 `size` 로 넘긴다. 피그마 Icon / Size 라는 별도 척도라 `SPACING` 값이나 그 합으로 쓰지 않는다 |
-| 기본값 | `size` 24, `color` `COLORS.gray.normal`, `weight` `regular`. 피그마 기본 인스턴스와 같다. 피그마에서 덮어쓴 속성만 넘긴다 |
+| 기본값 | `size` 24, `color` 토큰 `gray.normal` (시스템 모드를 따른다), `weight` `regular`. 피그마 기본 인스턴스와 같다. 피그마에서 덮어쓴 속성만 넘긴다 |
 | 버전 | `lucide-react-native` 는 피그마 Icon 페이지가 적은 Lucide 버전에 범위 기호 없이 고정한다. 피그마 기준 버전이 바뀔 때만 올린다 |
 | story | 토큰과 아이콘은 title `Foundations`, UI 컴포넌트는 `Components/<Component>` 다 |
 
@@ -96,7 +121,7 @@ curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/compare/dev...desig
 | 간격 | 고정 px 금지. `theme.ts` 의 스케일에서만 꺼낸다 |
 | 2단에서 1단 | **한 컴포넌트 안에서** 전환한다. 화면을 두 벌 만들지 않는다 |
 | 터치 타겟 | 누를 수 있는 요소는 `minHeight` 와 `minWidth` 를 `theme.ts` 의 터치 최소값으로 준다 |
-| 시각적 테스트 | Chromatic mode 가 없다. 모든 story 를 Chromatic 기본 viewport 폭 1200 하나로 찍고, 그 폭에서 `useBreakpoint()` 는 언제나 `'tablet'` 이다. **phone 배치는 스냅샷에 없다.** `useBreakpoint()` 로 배치가 바뀌는 컴포넌트의 story 를 처음 넣는 PR 이 tablet, phone 두 mode 를 같이 넣는다. 폭을 정하는 규칙은 `docs/ai/plan/storybook-chromatic.md` §6-1 |
+| 시각적 테스트 | Chromatic mode 는 색 모드 `light`, `dark` 둘이다. `.storybook/preview.tsx` 가 모든 story 에 걸고, 색이 주제가 아닌 story 만 `dark` 를 끈다 (`theme.stories.tsx` 의 `LIGHT_ONLY`). 폭 mode 는 없다. 모든 story 를 Chromatic 기본 viewport 폭 1200 하나로 찍고, 그 폭에서 `useBreakpoint()` 는 언제나 `'tablet'` 이다. **phone 배치는 스냅샷에 없다.** `useBreakpoint()` 로 배치가 바뀌는 컴포넌트의 story 를 처음 넣는 PR 이 tablet, phone 두 mode 를 같이 넣는다. 폭을 정하는 규칙은 `docs/ai/plan/storybook-chromatic.md` §6-1. 폭 mode 를 더할 때 그 mode 에 `scheme` 을 주지 않으면 라이트로 찍힌다 |
 
 허용하는 형태는 이렇다.
 
@@ -124,7 +149,7 @@ return bp === "tablet" ? <TabletHome /> : <PhoneHome />;
 
 ## 컴포넌트
 
-- 함수 컴포넌트, 화살표 또는 함수 선언. `export default` 는 expo-router 파일과 Storybook 파일(`.storybook/*.ts`, `*.stories.tsx`)에서만. 둘 다 도구가 default export 를 요구한다
+- 함수 컴포넌트, 화살표 또는 함수 선언. `export default` 는 expo-router 파일과 Storybook 파일(`.storybook/*`, `*.stories.tsx`)에서만. 둘 다 도구가 default export 를 요구한다
 - 스타일은 `StyleSheet.create`. 인라인 객체를 렌더마다 새로 만들지 않는다
 - 비즈니스 로직은 훅으로 분리한다. 컴포넌트는 렌더링만
 - 컴포넌트 안에 컴포넌트를 중첩 정의하지 않는다
