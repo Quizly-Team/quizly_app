@@ -73,6 +73,19 @@ curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/compare/dev...desig
 
 ⚠️ **미해결.** `layout.touch-min` 이 40 인데 Apple HIG 는 44pt, Material 은 48dp 를 요구한다. 설계 문서 5.4.1 이 디자이너 확인 항목으로 올려둔 상태다. `theme.test.ts` 는 현재 값 40 을 고정한다. `TOKENS_SHA` 를 올린 PR 에서 토큰이 44 이상이면 그 테스트가 깨지고 그때 44 하한 단언으로 교체한다. 게이트는 이 미결 때문에 빨개지지 않는다 (2026-11-13 사람 결정 (a), `docs/ai/plan/1.md` §6-9). 토큰을 올리는 게 해결이다.
 
+## 아이콘
+
+피그마 Icon 페이지(`62:2`)가 Lucide 에서 고른 세트다. 이름은 Lucide 원본과 같다.
+
+| 항목 | 규칙 |
+| --- | --- |
+| 그리기 | `src/shared/ui/icon/Icon.tsx` 의 `Icon` 으로만 그린다. lucide 를 직접 import 하면 lint 가 막는다 (`.oxlintrc.json`). 직접 쓰면 선 굵기가 lucide 기본값 2, 곧 Bold 가 된다 |
+| 등록 | `ICONS` 에는 컴포넌트가 지금 쓰는 아이콘만 있다. 새 아이콘이 필요한 컴포넌트 작업이 그 PR 에서 `lucide-react-native/icons/<name>` import 한 줄과 키 한 줄을 더한다. 이름은 피그마 `Icon/<name>` 그대로다. 피그마 세트 밖이거나 자체 제작 아이콘이면 사람에게 올린다 |
+| 크기 | 아이콘 크기는 `ICON_SIZE` 에서만 꺼내 `Icon` 의 `size` 로 넘긴다. 피그마 Icon / Size 라는 별도 척도라 `SPACING` 값이나 그 합으로 쓰지 않는다 |
+| 기본값 | `size` 24, `color` `COLORS.gray.normal`, `weight` `regular`. 피그마 기본 인스턴스와 같다. 피그마에서 덮어쓴 속성만 넘긴다 |
+| 버전 | `lucide-react-native` 는 피그마 Icon 페이지가 적은 Lucide 버전에 범위 기호 없이 고정한다. 피그마 기준 버전이 바뀔 때만 올린다 |
+| story | 토큰과 아이콘은 title `Foundations`, UI 컴포넌트는 `Components/<Component>` 다 |
+
 ## 태블릿에서 폰으로
 
 기준 사이즈는 **태블릿**이고 폰은 축소판이다. 이 저장소에서 가장 자주 날 사고가 여기서 난다.
@@ -116,8 +129,8 @@ return bp === "tablet" ? <TabletHome /> : <PhoneHome />;
 - 비즈니스 로직은 훅으로 분리한다. 컴포넌트는 렌더링만
 - 컴포넌트 안에 컴포넌트를 중첩 정의하지 않는다
 - **플랫폼별로 화면을 가르지 않는다.** `.ios.tsx` / `.android.tsx` 는 쓰지 않는다
-- story 는 컴포넌트 옆 `<Component>.stories.tsx` 에 두고 title 은 `Components/<Component>` 다. 피그마 컴포넌트 세트의 variant 는 피그마와 같은 배치의 격자 story 로 그리는 것을 기본으로 한다. 피그마와 나란히 보기 쉽고 Chromatic 스냅샷이 variant 수만큼 늘지 않는다
-- 글자를 담은 박스의 피그마 고정 높이는 `height` 로 옮기지 않는다. 시스템 글자 크기를 키우면 글자를 자른다. 줄 높이와 세로 패딩으로 만들고, 그 합이 피그마 높이보다 작으면 `minHeight` 와 `justifyContent: "center"` 를 더한다. 글자가 없는 요소(점, 아이콘, 손잡이)는 `width`, `height` 를 토큰으로 준다 (예: Badge/Notification 의 Dot 8). `SPACING` 에 한 값으로 없는 크기는 `SPACING` 값의 합으로 쓰고 주석에 피그마 값을 적는다 (예: Badge Small 22 = `SPACING["20"] + SPACING["2"]`). `SPACING` 은 모두 짝수라 홀수 크기는 합으로도 못 만든다. 그때는 리터럴을 쓰지 말고 멈춰 사람에게 올린다
+- story 는 컴포넌트 옆 `<Component>.stories.tsx` 에 두고 title 은 `Components/<Component>` 다 (토큰과 아이콘은 Foundations, 위 `## 아이콘` 절). 피그마 컴포넌트 세트의 variant 는 피그마와 같은 배치의 격자 story 로 그리는 것을 기본으로 한다. 피그마와 나란히 보기 쉽고 Chromatic 스냅샷이 variant 수만큼 늘지 않는다
+- 글자를 담은 박스의 피그마 고정 높이는 `height` 로 옮기지 않는다. 시스템 글자 크기를 키우면 글자를 자른다. 줄 높이와 세로 패딩으로 만들고, 그 합이 피그마 높이보다 작으면 `minHeight` 와 `justifyContent: "center"` 를 더한다. 글자가 없는 요소(점, 손잡이)는 `width`, `height` 를 토큰으로 준다 (예: Badge/Notification 의 Dot 8). `SPACING` 에 한 값으로 없는 크기는 `SPACING` 값의 합으로 쓰고 주석에 피그마 값을 적는다 (예: Badge Small 22 = `SPACING["20"] + SPACING["2"]`). `SPACING` 은 모두 짝수라 홀수 크기는 합으로도 못 만든다. 그때는 리터럴을 쓰지 말고 멈춰 사람에게 올린다. 아이콘은 이 규칙의 예외다. 아이콘 크기는 `ICON_SIZE` 에서만 꺼낸다 (위 `## 아이콘` 절. 예: Badge 의 Icon 옵션 16, 14 도 `ICON_SIZE` 의 값)
 - 누를 수 있는 요소의 `minHeight` 는 피그마 높이와 터치 최소값(위 "태블릿에서 폰으로" 표의 터치 타겟 행) 중 큰 쪽이다. 피그마 높이가 더 작아서 보이는 크기가 피그마와 달라지면 그 컴포넌트 계획이 디자이너에게 올린다
 
 ## 라이브러리 추가
