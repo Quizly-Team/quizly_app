@@ -31,8 +31,8 @@ export type IconName = keyof typeof ICONS;
 // 피그마 Icon 페이지(62:2)의 Weight. lucide 기본값 2 를 두면 전부 Bold 가 된다
 export const ICON_STROKE = { regular: 1.5, bold: 2 } as const;
 
-// 피그마 Icon / Size (62:857). 토큰에 아이콘 크기가 없어 여기 둔다
-export const ICON_SIZE = [14, 16, 20, 24, 28, 32, 40] as const;
+// 피그마 Icon / Size (62:857) 와 Control/Checkbox Small 의 표시 12. 토큰에 아이콘 크기가 없어 여기 둔다
+export const ICON_SIZE = [12, 14, 16, 20, 24, 28, 32, 40] as const;
 
 interface IconProps {
   name: IconName;
