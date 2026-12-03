@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
 import { LAYOUT, RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
 import { ICON_SIZE, Icon, type IconName } from "../icon/Icon";
-import { touchSlop } from "./touchSlop";
+import { touchSlop } from "../../layout/touchSlop";
 
 export type ButtonSize = "small" | "medium" | "large" | "xlarge";
 type PlainColor = "primary" | "assistive";

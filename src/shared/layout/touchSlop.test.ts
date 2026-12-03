@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LAYOUT } from "../../constants/theme";
+import { LAYOUT } from "../constants/theme";
 import { touchSlop } from "./touchSlop";
 
 // 기대값을 터치 최소값에 대해 적는다. #7 에서 토큰이 바뀌어도 이 테스트는 그대로 맞다
