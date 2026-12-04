@@ -2,7 +2,7 @@ import type { TextStyle } from "react-native";
 import { describe, expect, it } from "vitest";
 
 import app from "../../../app.json";
-import { COLOR_SCHEMES, LAYOUT, OPACITY, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
+import { COLOR_SCHEMES, LAYOUT, OPACITY, PLATFORM, RADIUS, SPACING, TYPOGRAPHY } from "./theme";
 
 // 기대값은 전부 TOKENS_SHA 의 tokens.json 에서 센 값이다. theme.ts 를 보고 적지 않는다.
 
@@ -80,17 +80,17 @@ describe("theme", () => {
     expect([...font.ios.fonts].sort()).toEqual(android.map((d) => d.path).sort());
   });
 
-  it("COLOR_SCHEMES.light 가 시맨틱 색 50개를 참조까지 풀어 담는다", () => {
+  it("COLOR_SCHEMES.light 가 시맨틱 색 52개를 참조까지 풀어 담는다", () => {
     const light = COLOR_SCHEMES.light;
-    expect(countLeaves(light)).toBe(50);
-    expect(Object.keys(light)).toHaveLength(12);
+    expect(countLeaves(light)).toBe(52);
+    expect(Object.keys(light)).toHaveLength(13);
     expect(light.primary.normal).toBe("#30a10e");
     expect(light.fill.assistive).toBe("#5555550f");
     expect(light.interaction.primary.pressed).toBe("#30a10e24");
     expect(light.status.positive.normal).toBe("#2473fc");
   });
 
-  it("COLOR_SCHEMES.dark 가 light 와 같은 키 50개를 다크 세트 값으로 담는다", () => {
+  it("COLOR_SCHEMES.dark 가 light 와 같은 키 52개를 다크 세트 값으로 담는다", () => {
     const { light, dark } = COLOR_SCHEMES;
     const keys = (tree: unknown) => new Set(leafPaths(tree).map(([p]) => p));
     expect(keys(dark)).toEqual(keys(light));
@@ -101,7 +101,7 @@ describe("theme", () => {
     expect(dark.shadow.key).toBe("#00000000");
   });
 
-  // 다크 세트가 라이트와 같은 값을 둔 키다 (docs/ai/plan/24.md Step 0-1). 생성기가 다크 자리에 라이트를 내면 50개가 되어 깨진다
+  // 다크 세트가 라이트와 같은 값을 둔 키다 (docs/ai/plan/24.md Step 0-1). 생성기가 다크 자리에 라이트를 내면 52개가 되어 깨진다
   it("light 와 dark 의 값이 같은 키는 9개다", () => {
     const dark = new Map(leafPaths(COLOR_SCHEMES.dark));
     const same = leafPaths(COLOR_SCHEMES.light)
@@ -120,14 +120,18 @@ describe("theme", () => {
     ]);
   });
 
-  // touch-min 목표는 44 (Apple HIG) 이고 현재 토큰은 40 이다. 미결은 §6-1.
-  // TOKENS_SHA 를 올렸는데 토큰이 44 이상이면 이 테스트가 깨진다. 그때 44 하한 단언으로 교체하고 이 주석을 지운다.
-  it("LAYOUT 이 토큰 현재값을 유지한다 (touch-min 40, 플랫폼 하한 44 는 미결)", () => {
+  it("LAYOUT 이 토큰 4개와 같다", () => {
     expect(LAYOUT).toEqual({
       "content-max": 1200,
       "readable-max": 840,
       panel: 420,
       "touch-min": 40,
     });
+  });
+
+  // 누르는 범위는 LAYOUT 의 touch-min 이 아니라 이 값이다 (src/shared/layout/touchSlop.ts). 하한은 Apple HIG 44pt, Material 48dp
+  it("PLATFORM 의 터치 최소값이 OS 하한 이상이다", () => {
+    expect(PLATFORM.ios.touch.min).toBeGreaterThanOrEqual(44);
+    expect(PLATFORM.android.touch.min).toBeGreaterThanOrEqual(48);
   });
 });

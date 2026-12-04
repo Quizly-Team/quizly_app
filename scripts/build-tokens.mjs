@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const TOKENS_SHA = "d9f02130e111aabcb2cb7b32829982f3767a4b7a";
+const TOKENS_SHA = "708f43068501ef58f0083b2d55bd5fba423ec3d5";
 
 const TOKEN_SET_ORDER = [
   "global",
@@ -19,6 +19,8 @@ const TOKEN_SET_ORDER = [
   "[DS] Spacing/Value",
   "[DS] Radius/Value",
   "[DS] Layout/Value",
+  "[DS] Platform/iOS",
+  "[DS] Platform/Android",
 ];
 
 // [DS] Semantic/Light 에 있어도 되는 $type. 여기 없는 타입이 들어오면 출력에서 조용히 빠지지 않게 멈춘다.
@@ -52,6 +54,8 @@ const SRC = `https://raw.githubusercontent.com/Quizly-Team/frontend/${TOKENS_SHA
 const OUT = "src/shared/constants/theme.ts";
 const DARK = "[DS] Semantic/Dark";
 const LIGHT = "[DS] Semantic/Light";
+const IOS = "[DS] Platform/iOS";
+const ANDROID = "[DS] Platform/Android";
 
 if (!/^[0-9a-f]{40}$/.test(TOKENS_SHA)) {
   throw new Error(`TOKENS_SHA 는 40자 커밋 SHA 여야 한다: "${TOKENS_SHA}"`);
@@ -78,6 +82,7 @@ const merge = (a, b) => {
 };
 
 // 참조 해석 전용 트리. 출력에 쓰지 않는다. 라이트와 다크가 같은 키를 가져서 한 트리에 같이 넣지 않는다.
+// shortcut: Platform 두 세트도 들어가 {touch.min} 은 뒤 세트인 Android 값으로 풀린다. 시맨틱 토큰이 OS 값을 참조하게 되면 OS 별 트리로 나눈다
 const treeWithout = (skip) =>
   TOKEN_SET_ORDER.filter((s) => s !== skip).reduce((acc, s) => merge(acc, raw[s]), {});
 const lightTree = treeWithout(DARK);
@@ -187,6 +192,17 @@ const opacity = Object.fromEntries(
 );
 const layout = scalar("[DS] Layout/Value");
 
+// 그룹 이름을 남긴 채 리프를 $value 로 바꾼다. OS 세트는 그룹이 하나라도 이름(touch)이 뜻이다
+const unwrap = (node) =>
+  isLeaf(node)
+    ? node.$value
+    : Object.fromEntries(
+        Object.entries(node)
+          .filter(([k]) => !k.startsWith("$"))
+          .map(([k, v]) => [k, unwrap(v)]),
+      );
+const platform = { ios: unwrap(raw[IOS]), android: unwrap(raw[ANDROID]) };
+
 const assertSpacingStep = (values) => {
   const off = values.filter((v) => v % SPACING_STEP_PX !== 0);
   if (off.length) {
@@ -234,6 +250,8 @@ const out = [
   exportConst("OPACITY", opacity),
   exportConst("TYPOGRAPHY", typography),
   exportConst("LAYOUT", layout),
+  "// OS 별 값. Platform.OS 로 고르는 곳은 src/shared/layout/touchSlop.ts 다",
+  exportConst("PLATFORM", platform),
 ].join("\n");
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
