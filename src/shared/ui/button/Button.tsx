@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
 
-import { LAYOUT, RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
 import { ICON_SIZE, Icon, type IconName } from "../icon/Icon";
-import { touchSlop } from "../../layout/touchSlop";
+import { TOUCH_MIN, touchSlop } from "../../layout/touchSlop";
 
 export type ButtonSize = "small" | "medium" | "large" | "xlarge";
 type PlainColor = "primary" | "assistive";
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   // 피그마 auto layout 의 가로 배치와 가운데 정렬
   center: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
   // 글자가 아주 짧아도 터치 폭을 지킨다
-  labelBox: { minWidth: LAYOUT["touch-min"] },
+  labelBox: { minWidth: TOUCH_MIN },
   // Text 는 글자만큼 자리를 차지하고 누를 때 깔리는 면이 양옆 8 씩 번진다 (피그마 Interaction 이 absolute)
   text: { paddingHorizontal: SPACING["8"], marginHorizontal: -SPACING["8"], gap: SPACING["4"] },
 });

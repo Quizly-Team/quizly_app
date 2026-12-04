@@ -1,7 +1,7 @@
 // 자동 생성 파일이다. 직접 수정하지 않는다.
-// 소스: Quizly-Team/frontend@d9f02130e111aabcb2cb7b32829982f3767a4b7a tokens/tokens.json
+// 소스: Quizly-Team/frontend@708f43068501ef58f0083b2d55bd5fba423ec3d5 tokens/tokens.json
 // 생성: npm run tokens:build
-// colors 50 (light, dark 각각), typography 42, spacing 12, radius 8, opacity 11, layout 4. 버린 리프 boxShadow 3, fontSizes 14, letterSpacing 12, paragraphSpacing 1, textCase 1, textDecoration 1, dimension 1
+// colors 52 (light, dark 각각), typography 42, spacing 12, radius 8, opacity 11, layout 4. 버린 리프 boxShadow 3, fontSizes 14, letterSpacing 12, paragraphSpacing 1, textCase 1, textDecoration 1, dimension 1
 
 // 시스템 모드별 색. 컴포넌트는 직접 import 하지 않고 src/shared/theme/themed.ts 로 꺼낸다
 export const COLOR_SCHEMES = {
@@ -92,6 +92,10 @@ export const COLOR_SCHEMES = {
       key: "#1a1a1a1a",
       "key-strong": "#1a1a1a24",
     },
+    glass: {
+      tint: "#ffffff4d",
+      highlight: "#ffffffcc",
+    },
   },
   dark: {
     primary: {
@@ -179,6 +183,10 @@ export const COLOR_SCHEMES = {
       ambient: "#00000000",
       key: "#00000000",
       "key-strong": "#00000000",
+    },
+    glass: {
+      tint: "#3333334d",
+      highlight: "#ffffff4d",
     },
   },
 } as const;
@@ -554,4 +562,18 @@ export const LAYOUT = {
   "readable-max": 840,
   panel: 420,
   "touch-min": 40,
+} as const;
+
+// OS 별 값. Platform.OS 로 고르는 곳은 src/shared/layout/touchSlop.ts 다
+export const PLATFORM = {
+  ios: {
+    touch: {
+      min: 44,
+    },
+  },
+  android: {
+    touch: {
+      min: 48,
+    },
+  },
 } as const;

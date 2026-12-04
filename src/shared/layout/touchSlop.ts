@@ -1,6 +1,10 @@
-import { LAYOUT } from "../constants/theme";
+import { Platform } from "react-native";
 
-// 보이는 크기가 터치 최소값보다 작으면 모자란 만큼을 양쪽에 반씩 hitSlop 으로 넓힌다 (피그마 Button, Checkbox 의 Touch Area)
+import { resolveSlop, resolveTouchMin } from "./slop";
+
+export const TOUCH_MIN = resolveTouchMin(Platform.OS);
+
+// slop.ts 와 이 파일 중 react-native 를 import 하는 쪽은 이 파일이다. OS 고르기와 계산은 slop.ts 에 두어 vitest 가 테스트한다
 export function touchSlop(size: number): number {
-  return Math.max(0, (LAYOUT["touch-min"] - size) / 2);
+  return resolveSlop(TOUCH_MIN, size);
 }

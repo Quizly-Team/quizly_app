@@ -72,7 +72,7 @@ curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/commits?sha=dev&pat
 curl -fsS 'https://api.github.com/repos/Quizly-Team/frontend/compare/dev...design-tokens' | node -p 'const c = JSON.parse(require("fs").readFileSync(0, "utf8")); `ahead ${c.ahead_by} behind ${c.behind_by}`'
 ```
 
-⚠️ **미해결.** `layout.touch-min` 이 40 인데 Apple HIG 는 44pt, Material 은 48dp 를 요구한다. 설계 문서 5.4.1 이 디자이너 확인 항목으로 올려둔 상태다. `theme.test.ts` 는 현재 값 40 을 고정한다. `TOKENS_SHA` 를 올린 PR 에서 토큰이 44 이상이면 그 테스트가 깨지고 그때 44 하한 단언으로 교체한다. 게이트는 이 미결 때문에 빨개지지 않는다 (2026-11-13 사람 결정 (a), `docs/ai/plan/1.md` §6-9). 토큰을 올리는 게 해결이다.
+**누르는 범위 최소값은 OS 마다 다르다.** 토큰 `[DS] Platform/iOS`, `[DS] Platform/Android` 의 `touch.min` (iOS 44, Android 48. Apple HIG 44pt, Material 48dp) 이 `theme.ts` 의 `PLATFORM` 으로 나오고, `src/shared/layout/touchSlop.ts` 의 `TOUCH_MIN` 이 `Platform.OS` 로 고른다. Android 가 아니면 iOS 값이라 Storybook 웹은 44 로 그린다. 컴포넌트는 `PLATFORM` 을 직접 import 하지 않고 `TOUCH_MIN` 과 `touchSlop` 을 쓴다. `layout.touch-min` 40 은 토큰에 남아 있지만 쓰지 않는다. `theme.test.ts` 가 두 값이 OS 하한 이상인지 단언한다 (#37).
 
 ### 색과 시스템 모드
 
@@ -120,7 +120,7 @@ export function Box() {
 | 브레이크포인트 | **1개만.** `useBreakpoint()` 가 `'phone' | 'tablet'` 을 준다. 화면마다 `useWindowDimensions` 로 직접 분기하지 않는다 |
 | 간격 | 고정 px 금지. `theme.ts` 의 스케일에서만 꺼낸다 |
 | 2단에서 1단 | **한 컴포넌트 안에서** 전환한다. 화면을 두 벌 만들지 않는다 |
-| 터치 타겟 | 누를 수 있는 요소는 터치 영역이 가로 세로 모두 `LAYOUT["touch-min"]` 이상이다. 터치 영역은 보이는 크기에 `hitSlop` 을 더한 것이다. 보이는 크기는 피그마 그대로 두고, 모자란 만큼만 `hitSlop` 으로 넓힌다 (피그마 Button, Checkbox 의 Touch Area. 계산은 `src/shared/layout/touchSlop.ts`). 폭이 글자에 따라 바뀌는 요소는 `minWidth` 를 터치 최소값으로 준다. `hitSlop` 과 음수 margin 으로 자리 밖에 번진 부분은 부모 상자 밖에서도 눌린다. Fabric 이 자식의 `hitSlop` 과 넘친 상자를 부모의 layout 넘침(`overflowInset`)에 넣고 (`YogaLayoutableShadowNode.cpp` 의 `getContentBounds`), Android `TouchTargetHelper.kt` 와 iOS `RCTViewComponentView.mm` 이 그 넘침 안의 점을 자식에게 넘기기 때문이다. RN 문서의 "부모 밖으로 넘지 않는다" 는 이 구조와 맞지 않는다. 번진 터치 영역을 자르는 것은 넷이다. `overflow: "hidden"` 인 조상, 스크롤 상자의 경계, 겹치는 뒤 형제, 그리고 RN `View` 가 아닌 네이티브 부모다 (예: 네이티브 헤더의 `headerLeft`, `headerRight` 자리. Android `TouchTargetHelper.kt` 는 RN 뷰가 아닌 `ViewGroup` 을 `clipChildren` 으로 자른다). 놓는 쪽은 번진 터치 영역이 앞의 셋에 걸리지 않게 두고, 넷째 자리에는 번짐만큼 패딩을 준 `View` 로 감싸 넣는다. 번짐은 지금 토큰 40 에서 Button Small 위아래 4, Text 변형 양옆 8 (Small 은 위아래 4 도), IconButton Small 사방 4, Ghost 사방 12, 10, 8, Checkbox Medium 사방 8, Small 사방 10 이다 |
+| 터치 타겟 | 누를 수 있는 요소는 터치 영역이 가로 세로 모두 터치 최소값 `TOUCH_MIN` (iOS 44, Android 48. 위 디자인 토큰 절) 이상이다. 터치 영역은 보이는 크기에 `hitSlop` 을 더한 것이다. 보이는 크기는 피그마 그대로 두고, 모자란 만큼만 `hitSlop` 으로 넓힌다 (피그마 Button, Checkbox 의 Touch Area. 계산은 `src/shared/layout/touchSlop.ts`). 폭이 글자에 따라 바뀌는 요소는 `minWidth` 를 터치 최소값으로 준다. `hitSlop` 과 음수 margin 으로 자리 밖에 번진 부분은 부모 상자 밖에서도 눌린다. Fabric 이 자식의 `hitSlop` 과 넘친 상자를 부모의 layout 넘침(`overflowInset`)에 넣고 (`YogaLayoutableShadowNode.cpp` 의 `getContentBounds`), Android `TouchTargetHelper.kt` 와 iOS `RCTViewComponentView.mm` 이 그 넘침 안의 점을 자식에게 넘기기 때문이다. RN 문서의 "부모 밖으로 넘지 않는다" 는 이 구조와 맞지 않는다. 번진 터치 영역을 자르는 것은 넷이다. `overflow: "hidden"` 인 조상, 스크롤 상자의 경계, 겹치는 뒤 형제, 그리고 RN `View` 가 아닌 네이티브 부모다 (예: 네이티브 헤더의 `headerLeft`, `headerRight` 자리. Android `TouchTargetHelper.kt` 는 RN 뷰가 아닌 `ViewGroup` 을 `clipChildren` 으로 자른다). 놓는 쪽은 번진 터치 영역이 앞의 셋에 걸리지 않게 두고, 넷째 자리에는 번짐만큼 패딩을 준 `View` 로 감싸 넣는다. 번짐은 iOS 44, Android 48 순으로 Button Small 위아래 6, 8, Medium 위아래 2, 4, Text 변형 양옆 8 (Small, Medium 은 위아래도 위와 같다), IconButton Small 사방 6, 8, Medium 사방 2, 4, Ghost Small 사방 14, 16, Medium 12, 14, Large 10, 12, Checkbox Medium 사방 10, 12, Small 사방 12, 14 이다 |
 | 시각적 테스트 | Chromatic mode 는 색 모드 `light`, `dark` 둘이다. `.storybook/preview.tsx` 가 모든 story 에 걸고, 색이 주제가 아닌 story 만 `dark` 를 끈다 (`theme.stories.tsx` 의 `LIGHT_ONLY`). 폭 mode 는 없다. 모든 story 를 Chromatic 기본 viewport 폭 1200 하나로 찍고, 그 폭에서 `useBreakpoint()` 는 언제나 `'tablet'` 이다. **phone 배치는 스냅샷에 없다.** `useBreakpoint()` 로 배치가 바뀌는 컴포넌트의 story 를 처음 넣는 PR 이 tablet, phone 두 mode 를 같이 넣는다. 폭을 정하는 규칙은 `docs/ai/plan/storybook-chromatic.md` §6-1. 폭 mode 를 더할 때 그 mode 에 `scheme` 을 주지 않으면 라이트로 찍힌다 |
 
 허용하는 형태는 이렇다.
@@ -156,7 +156,7 @@ return bp === "tablet" ? <TabletHome /> : <PhoneHome />;
 - **플랫폼별로 화면을 가르지 않는다.** `.ios.tsx` / `.android.tsx` 는 쓰지 않는다
 - story 는 컴포넌트 옆 `<Component>.stories.tsx` 에 두고 title 은 `Components/<Component>` 다 (토큰과 아이콘은 Foundations, 위 `## 아이콘` 절). 피그마 컴포넌트 세트의 variant 는 피그마와 같은 배치의 격자 story 로 그리는 것을 기본으로 한다. 피그마와 나란히 보기 쉽고 Chromatic 스냅샷이 variant 수만큼 늘지 않는다
 - 글자를 담은 박스의 피그마 고정 높이는 `height` 로 옮기지 않는다. 시스템 글자 크기를 키우면 글자를 자른다. 줄 높이와 세로 패딩으로 만들고, 그 합이 피그마 높이보다 작으면 `minHeight` 와 `justifyContent: "center"` 를 더한다. 글자가 없는 요소(점, 손잡이)는 `width`, `height` 를 토큰으로 준다 (예: Badge/Notification 의 Dot 8). `SPACING` 에 한 값으로 없는 크기는 `SPACING` 값의 합으로 쓰고 주석에 피그마 값을 적는다 (예: Badge Small 22 = `SPACING["20"] + SPACING["2"]`). `SPACING` 은 모두 짝수라 홀수 크기는 합으로도 못 만든다. 그때는 리터럴을 쓰지 말고 멈춰 사람에게 올린다. 아이콘은 이 규칙의 예외다. 아이콘 크기는 `ICON_SIZE` 에서만 꺼낸다 (위 `## 아이콘` 절. 예: Badge 의 Icon 옵션 16, 14 도 `ICON_SIZE` 의 값)
-- 누를 수 있는 요소도 보이는 크기는 피그마 그대로다. `minHeight` 는 위 규칙대로 피그마 높이다. 터치 최소값보다 작아도 키우지 않고 위 "태블릿에서 폰으로" 표의 터치 타겟 행대로 `hitSlop` 으로 넓힌다. 첫 예는 Button Small 32 의 위아래 4 와 Ghost 다 (`docs/ai/plan/19.md` Step 0-4)
+- 누를 수 있는 요소도 보이는 크기는 피그마 그대로다. `minHeight` 는 위 규칙대로 피그마 높이다. 터치 최소값보다 작아도 키우지 않고 위 "태블릿에서 폰으로" 표의 터치 타겟 행대로 `hitSlop` 으로 넓힌다. 첫 예는 Button Small 32 의 위아래 6, 8 (iOS, Android) 과 Ghost 다 (`docs/ai/plan/19.md` Step 0-4)
 
 ## 라이브러리 추가
 
