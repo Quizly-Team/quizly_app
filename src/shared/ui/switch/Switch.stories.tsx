@@ -7,7 +7,7 @@ import { fn } from "storybook/test";
 import { SPACING } from "../../constants/theme";
 import { Switch, type SwitchProps } from "./Switch";
 
-// 피그마 Control / Switch 문서 프레임 (98:545) 의 소개, 언제 쓰나요, 상태와 속성과 세트 (97:392) 설명을 옮겼다. 가운뎃점은 쉼표로 바꿨다
+// 피그마 Control / Switch 문서 프레임 (98:545) 의 소개, 언제 쓰나요, 상태와 속성과 세트 (97:392) 설명을 옮겼다. 가운뎃점과 줄표도 원문 그대로다 (사람 결정, docs/ai/plan/36.md Q4)
 const DESCRIPTION = `켜고 끄는 토글입니다. 켜면 초록, 끄면 회색이며 누르는 즉시 적용됩니다.
 
 ### 언제 쓰나요
@@ -15,7 +15,7 @@ const DESCRIPTION = `켜고 끄는 토글입니다. 켜면 초록, 끄면 회색
 - **바로 적용되는 설정**: 예) 알림 받기, 해설 자동 펼치기
 - **체크박스와 차이**: 체크박스는 저장을 눌러야 적용되고, 스위치는 누르는 즉시 적용됩니다.
 
-### 상태, 속성
+### 상태 · 속성
 
 - **비활성**: 누를 수 없을 때는 회색으로 바뀝니다.
 
@@ -25,7 +25,7 @@ const DESCRIPTION = `켜고 끄는 토글입니다. 켜면 초록, 끄면 회색
 
 켜고 끄는 토글. 켜면 초록, 끄면 회색입니다. 누르는 즉시 적용되는 설정에 씁니다.
 
-Touch Area: 보이는 크기보다 넓게 누르는 범위(iOS 44, Android 48, touch/min). 속성 Touch Area를 켜면 영역이 보입니다.`;
+Touch Area: 보이는 크기보다 넓게 누르는 범위(iOS 44 · Android 48, touch/min). 속성 Touch Area를 켜면 영역이 보입니다.`;
 
 const styles = StyleSheet.create({
   canvas: { padding: SPACING["16"] },

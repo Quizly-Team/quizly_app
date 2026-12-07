@@ -1,6 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 
 import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { EXPAND_SPRING, expandContent, expandStyle } from "../../lib/expand";
+import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 import { Button, IconButton } from "../button/Button";
 import { Icon, type IconName } from "../icon/Icon";
@@ -13,7 +16,7 @@ export interface CalloutProps {
   color?: CalloutColor;
   // 주면 "자세히 보기" 링크가 붙는다. 피그마 Link 는 켜고 끄기만 있고 글자는 세트 속성이 아니다
   onLinkPress?: () => void;
-  // 주면 닫기 버튼이 붙는다. 상자를 치우는 것은 쓰는 쪽이다
+  // 주면 닫기 버튼이 붙는다. 닫기를 누르면 상자가 접힌 뒤에 부른다. 상자를 치우는 것은 쓰는 쪽이다
   onClose?: () => void;
 }
 
@@ -55,35 +58,61 @@ export function Callout({
 }: CalloutProps) {
   const t = useTones();
   const { icon, surface } = t.color[color];
+  const [isClosing, setIsClosing] = useState(false);
+  const [height, setHeight] = useState(0);
+  const [progress] = useState(() => new Animated.Value(1));
+  const reduceMotion = useReduceMotion();
+
+  // 상자가 흐려지며 접히고 아래 내용이 올라온다. 다 접힌 뒤에 알린다. 동작 줄이기면 바로 알린다
+  const handleClose = (close: () => void) => {
+    // 접는 중에 다시 눌러도 처음 누름대로 간다
+    if (isClosing) return;
+    if (reduceMotion) {
+      close();
+      return;
+    }
+    setIsClosing(true);
+    Animated.spring(progress, { toValue: 0, ...EXPAND_SPRING, useNativeDriver: false }).start(
+      ({ finished }) => {
+        if (finished) close();
+      },
+    );
+  };
+
   return (
-    <View style={[styles.box, surface]}>
-      <View style={title ? styles.iconOnTitle : styles.iconOnDescription}>
-        <Icon name={ICON[color]} size={20} color={icon} />
-      </View>
-      <View style={styles.texts}>
-        {title && <Text style={t.title}>{title}</Text>}
-        <Text style={t.description}>{description}</Text>
-        {onLinkPress && (
-          <Button
-            variant="text"
+    <Animated.View style={isClosing && expandStyle(progress, height)}>
+      <View
+        style={[styles.box, surface, isClosing && expandContent]}
+        onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+      >
+        <View style={title ? styles.iconOnTitle : styles.iconOnDescription}>
+          <Icon name={ICON[color]} size={20} color={icon} />
+        </View>
+        <View style={styles.texts}>
+          {title && <Text style={t.title}>{title}</Text>}
+          <Text style={t.description}>{description}</Text>
+          {onLinkPress && (
+            <Button
+              variant="text"
+              color="assistive"
+              label="자세히 보기"
+              iconRight="chevron-right"
+              onPress={onLinkPress}
+            />
+          )}
+        </View>
+        {onClose && (
+          <IconButton
+            variant="ghost"
+            size="medium"
             color="assistive"
-            label="자세히 보기"
-            iconRight="chevron-right"
-            onPress={onLinkPress}
+            icon="x"
+            accessibilityLabel="닫기"
+            onPress={() => handleClose(onClose)}
           />
         )}
       </View>
-      {onClose && (
-        <IconButton
-          variant="ghost"
-          size="medium"
-          color="assistive"
-          icon="x"
-          accessibilityLabel="닫기"
-          onPress={onClose}
-        />
-      )}
-    </View>
+    </Animated.View>
   );
 }
 
