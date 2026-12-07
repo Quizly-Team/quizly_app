@@ -181,3 +181,51 @@ story 라 재지 않았다. 다만 상태 story 는 args 가 고정이라 눌러
 2. Storybook 에서 `Interactive` 가 `Default` 와 같은 모양으로 시작하고 누르면 움직이는지, Controls 에서 `checked` 가 빠지고 `size`, `disabled` 만 남는지 본다. 상태 story 를 눌러도 모양이 바뀌지 않고 Actions 에 `onPress` 가 찍히는지 본다.
 3. Docs 페이지 맨 위에 `Default` 와 props 전체의 Controls 표가 나오고, "피그마 세트 설명" 의 Touch Area 문장이 읽히는지 본다.
 4. 앞 절 사람이 눈으로 볼 것 1에서 5는 `Switch.tsx` 가 같아 그대로 남는다 (폰 AVD 는 아직 없다).
+
+---
+
+# 개정 3 추가 3 감사 (크기마다 story, 최종)
+
+기준은 `git diff HEAD` 의 워킹트리와 `docs/ai/plan/30.md` "개정 3 추가 3: 크기마다 story" (3983행부터, 2026-12-07 사람 결정). story 는 터치를 재지 않으므로 터치 검사에서 뺐고 고정 px, 화면 두 벌, theme 우회만 봤다. 이 절이 story 구조의 최종 감사이고 앞의 "개정 3 추가 감사" 가 본 상태별 story 여덟은 사라졌다.
+
+## 감사 범위 (개정 3 추가 3)
+
+| 파일 | 비고 |
+| --- | --- |
+| `src/shared/ui/switch/Switch.stories.tsx` | 본체. story 는 `Medium`, `Small` 둘. meta 의 `render` 가 `useArgs` 로 Controls 와 같이 켜고 끈다. `Toggle` 이 state 를 쥔다 |
+| `.claude/skills/quizly-app-conventions/SKILL.md` | story 규칙 두 줄 (157, 158행). 지시문 변경이라 화면 아님 |
+
+`Switch.tsx`, `theme.ts`, `theme.test.ts`, `src/shared/layout/`, `scripts/` 는 `git diff HEAD` 에 없다 (`Switch.tsx` 의 `hitSlop` 48행, `direction: "ltr"` 144행은 앞 절과 같다). `docs/ai/` 변경은 문서라 범위 밖이다.
+
+## 1. 고정 px (개정 3 추가 3)
+
+| 파일:행 | 값 | 판정 |
+| --- | --- | --- |
+| `Switch.stories.tsx:30-32` | `canvas: { padding: SPACING["16"] }` | 통과. 토큰이다 |
+| `Switch.stories.tsx:59-66` | args `checked`, `disabled`, `accessibilityLabel`, `onPress: fn()`, `argTypes: { size: { table: { disable: true } } }` | 통과. 숫자, hex, rgba 없음 |
+| `Switch.stories.tsx:86, 88` | `size: "medium"`, `size: "small"` | 통과. `SwitchSize` 의 값이고 크기 수치가 아니다 |
+
+`padding`, `margin`, `gap`, `width`, `height`, `fontSize` 에 숫자를 직접 쓴 줄과 hex, rgba 는 없다. 숫자는 설명 글 속 `iOS 44, Android 48` 뿐이고 산문이다.
+
+## 2. 화면 두 벌 (개정 3 추가 3)
+
+없다. `Tablet`, `Phone`, `Mobile`, `Desktop` 이 붙은 이름과 `.ios.tsx`, `.android.tsx` 가 없다. `useBreakpoint` 도 `Platform.OS` 분기도 없다. story 둘은 같은 `Switch` 를 `size` args 만 달리 그린다. 이름 `Small` 은 피그마 Size 값이지 폰 화면이 아니다.
+
+## 3. theme 우회 (개정 3 추가 3)
+
+없다. 스타일은 `SPACING["16"]` 하나이고 색, 라운딩, 글자 크기를 이 파일에서 만들지 않는다. `fn` (`storybook/test`) 과 `useArgs` (`storybook/preview-api`) 는 `storybook` 패키지가 내보내므로 새 의존성이 아니다. `theme.ts` 는 diff 에 없어 생성물 직접 수정도 없다.
+
+## 4. 터치 타겟 (참고)
+
+story 라 재지 않았다. `canvas` padding 16 이 가장 큰 번짐 12 (Small, Android) 보다 커서 번진 영역이 둘러싼 상자에서 잘리지 않는다. `Switch.tsx` 가 같아 앞 절 판정 (Medium iOS 52 x 44, Android 52 x 48. Small iOS 44 x 44, Android 48 x 48) 이 그대로다. 이 PR 에서 `Switch` 를 import 하는 곳은 story 뿐이다.
+
+## Critical (개정 3 추가 3)
+
+없다.
+
+## 사람이 눈으로 볼 것 (개정 3 추가 3)
+
+1. Chromatic 이 이제 `Medium`, `Small` 의 처음 모양 (끔, 활성) 두 장 x 라이트, 다크만 찍는다. 켬, 비활성, 비활성 켬은 스냅샷에 없어 그 모양이 바뀌어도 Chromatic 이 못 잡는다. 사람이 정한 구조라 위반은 아니지만 회귀 감시가 줄었다 (계획 추가 2 비평 p1 이 같은 점을 짚었다). 켬, 비활성 모양은 기기나 Storybook 에서 사람이 본다.
+2. 이전 격자 story 와 상태별 story 의 Chromatic 기준선이 사라진다. 사라진 story 는 의도한 변경으로 Accept 한다.
+3. Storybook 에서 `Medium`, `Small` 을 눌러 켜고 끄고, Controls 의 `checked` 가 같이 바뀌는지, Controls 에서 `checked`, `disabled` 를 바꾸면 그림이 따라가는지 본다. `size` 가 Controls 표에 없어야 한다. Docs 의 Stories 칸에서도 눌러서 바뀌어야 한다.
+4. 앞 절의 기기 확인 항목 (손잡이 자리, V-5 트랙 색 튐, 번진 터치 영역, 동작 줄이기, RTL) 은 `Switch.tsx` 가 같아 그대로 남는다. 폰 AVD 는 아직 없다.

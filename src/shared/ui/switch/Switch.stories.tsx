@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
 import { SPACING } from "../../constants/theme";
@@ -30,20 +31,39 @@ const styles = StyleSheet.create({
   canvas: { padding: SPACING["16"] },
 });
 
+// 그림은 state 가 쥔다. Docs 의 Stories 칸은 처음 args 로만 다시 그려서 args 만 바꾸면 눌러도 그림이 안 바뀐다.
+// Storybook 훅 (useArgs) 과 React state 를 한 함수에 두면 누를 때 던지므로 state 는 이 컴포넌트가 쥔다
+function Toggle({ onToggle, ...args }: SwitchProps & { onToggle: (checked: boolean) => void }) {
+  const [checked, setChecked] = useState(args.checked);
+  // Controls 에서 checked 를 바꾸면 그림도 따라간다
+  useEffect(() => setChecked(args.checked), [args.checked]);
+  return (
+    <Switch
+      {...args}
+      checked={checked}
+      onPress={() => {
+        setChecked(!checked);
+        onToggle(!checked);
+        args.onPress();
+      }}
+    />
+  );
+}
+
 const meta = {
   title: "Components/Switch",
   component: Switch,
   tags: ["autodocs"],
   parameters: { docs: { description: { component: DESCRIPTION } } },
-  // 피그마 기본 variant (Size=Medium, Active=False, Disable=False). onPress 는 Actions 패널에 찍힌다
+  // 피그마 기본 variant 의 상태 (Active=False, Disable=False). 크기는 story 가 정한다. onPress 는 Actions 패널에 찍힌다
   args: {
     checked: false,
-    size: "medium",
     disabled: false,
     accessibilityLabel: "스위치",
     onPress: fn(),
   },
-  argTypes: { size: { control: "inline-radio", options: ["medium", "small"] } },
+  // 크기는 story 마다 고정이라 Controls 와 Docs 표에서 뺀다
+  argTypes: { size: { table: { disable: true } } },
   decorators: [
     (Story) => (
       <View style={styles.canvas}>
@@ -51,50 +71,18 @@ const meta = {
       </View>
     ),
   ],
+  // 누르면 Controls 의 checked 도 같이 바꾼다. onPress 는 Actions 에 찍힌다
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<SwitchProps>();
+    return <Toggle {...args} onToggle={(checked) => updateArgs({ checked })} />;
+  },
 } satisfies Meta<typeof Switch>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// 피그마 variant 하나에 story 하나다. 기본에서 바뀌는 속성만 args 로 준다. 눌러도 args 가 그대로라 모양이 바뀌지 않는다
-export const Default: Story = {};
-
-export const Active: Story = { args: { checked: true } };
+// 크기마다 story 하나다. 나머지 props 는 Controls 로 바꾼다 (2026-12-07 사람 결정, docs/ai/plan/30.md 개정 3 추가 3)
+export const Medium: Story = { args: { size: "medium" } };
 
 export const Small: Story = { args: { size: "small" } };
-
-export const Disabled: Story = { args: { disabled: true } };
-
-export const DisabledActive: Story = { args: { disabled: true, checked: true } };
-
-export const SmallActive: Story = { args: { size: "small", checked: true } };
-
-export const SmallDisabled: Story = { args: { size: "small", disabled: true } };
-
-export const SmallDisabledActive: Story = {
-  args: { size: "small", disabled: true, checked: true },
-};
-
-// 눌러서 켜고 끈다. 처음 값은 args.checked 이고 그 뒤 상태는 쓰는 쪽처럼 useState 가 쥔다
-function Toggle(args: SwitchProps) {
-  const [checked, setChecked] = useState(args.checked);
-  return (
-    <Switch
-      {...args}
-      checked={checked}
-      onPress={() => {
-        setChecked((v) => !v);
-        args.onPress();
-      }}
-    />
-  );
-}
-
-export const Interactive: Story = {
-  // checked 는 누르면 바뀌는 상태라 Controls 에서 뺀다
-  argTypes: { checked: { control: false } },
-  // 처음 모양이 Default 와 같다. 스냅샷을 늘리지 않는다 (#13)
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: (args) => <Toggle {...args} />,
-};
