@@ -1,7 +1,9 @@
-import { type ReactElement, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { type ReactElement, useRef, useState } from "react";
+import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { EXPAND_SPRING, expandContent, expandStyle } from "../../lib/expand";
+import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 import { Icon, type IconName } from "../icon/Icon";
 
@@ -92,8 +94,54 @@ export function Accordion({
 }: AccordionProps) {
   const { chevron, chevronDisabled, tone } = useTones();
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  // 내용이 그려져 있는가. 접는 움직임이 끝나야 거짓이 된다
+  const [isShown, setIsShown] = useState(defaultOpen);
+  // 움직이는 동안만 높이를 묶는다. 처음부터 펼친 줄은 묶지 않아 첫 프레임부터 다 보인다
+  const [isMoving, setIsMoving] = useState(false);
+  const [height, setHeight] = useState(0);
+  const [progress] = useState(() => new Animated.Value(defaultOpen ? 1 : 0));
+  // 접힌 줄을 펼칠 때는 내용을 그려 높이를 잰 뒤에 움직인다
+  const waitsForHeight = useRef(false);
+  const reduceMotion = useReduceMotion();
   const sized = SIZES[size];
   const isCard = variant === "separated";
+
+  const move = (open: boolean) =>
+    Animated.spring(progress, {
+      toValue: open ? 1 : 0,
+      ...EXPAND_SPRING,
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      // 도중에 반대로 누르면 멈춘 쪽은 finished 가 거짓이고 새 움직임이 이어 간다
+      if (!finished) return;
+      setIsMoving(false);
+      if (!open) setIsShown(false);
+    });
+
+  const handleToggle = (open: boolean) => {
+    setIsOpen(open);
+    waitsForHeight.current = false;
+    if (reduceMotion) {
+      progress.setValue(open ? 1 : 0);
+      setIsMoving(false);
+      setIsShown(open);
+      return;
+    }
+    setIsMoving(true);
+    if (open && !isShown) {
+      setIsShown(true);
+      waitsForHeight.current = true;
+      return;
+    }
+    move(open);
+  };
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    setHeight(e.nativeEvent.layout.height);
+    if (!waitsForHeight.current) return;
+    waitsForHeight.current = false;
+    move(true);
+  };
   return (
     <View style={isCard && tone.card}>
       <Pressable
@@ -102,11 +150,11 @@ export function Accordion({
         aria-expanded={disabled ? undefined : isOpen}
         accessibilityActions={disabled ? undefined : TOGGLE_ACTIONS[isOpen ? "collapse" : "expand"]}
         onAccessibilityAction={
-          disabled ? undefined : (e) => setIsOpen(e.nativeEvent.actionName === "expand")
+          disabled ? undefined : (e) => handleToggle(e.nativeEvent.actionName === "expand")
         }
         disabled={disabled}
         testOnly_pressed={testOnly_pressed}
-        onPress={() => setIsOpen((open) => !open)}
+        onPress={() => handleToggle(!isOpen)}
         style={({ pressed }) => [styles.header, sized.header, pressed && tone.pressed]}
       >
         {leading && <Side {...leading} size={size} />}
@@ -117,14 +165,19 @@ export function Accordion({
           color={disabled ? chevronDisabled : chevron}
         />
       </Pressable>
-      {isOpen && (
-        <View style={[styles.body, sized.body]}>
-          {typeof children === "string" ? (
-            <Text style={[sized.content, tone.content]}>{children}</Text>
-          ) : (
-            children
-          )}
-        </View>
+      {isShown && (
+        <Animated.View style={isMoving && expandStyle(progress, height)}>
+          <View
+            style={[styles.body, sized.body, isMoving && expandContent]}
+            onLayout={handleLayout}
+          >
+            {typeof children === "string" ? (
+              <Text style={[sized.content, tone.content]}>{children}</Text>
+            ) : (
+              children
+            )}
+          </View>
+        </Animated.View>
       )}
       {(isCard || divider) && <View style={[styles.line, isCard ? tone.outline : tone.divider]} />}
     </View>

@@ -49,13 +49,31 @@ interface IconProps {
   size?: (typeof ICON_SIZE)[number];
   color?: string;
   weight?: keyof typeof ICON_STROKE;
+  // 선을 끊어 그릴 때만 준다 (Checkbox 의 체크가 그려지는 움직임). react-native-svg 가 Svg 에서 안의 선으로 물려준다
+  strokeDasharray?: number[];
+  strokeDashoffset?: number;
 }
 
 const useDefaultColor = themed((c) => c.gray.normal);
 
 // 기본값은 피그마 Icon 의 기본 인스턴스와 같다. 24, gray/normal, Regular
-export function Icon({ name, size = 24, color, weight = "regular" }: IconProps) {
+export function Icon({
+  name,
+  size = 24,
+  color,
+  weight = "regular",
+  strokeDasharray,
+  strokeDashoffset,
+}: IconProps) {
   const defaultColor = useDefaultColor();
   const Glyph = ICONS[name];
-  return <Glyph size={size} color={color ?? defaultColor} strokeWidth={ICON_STROKE[weight]} />;
+  return (
+    <Glyph
+      size={size}
+      color={color ?? defaultColor}
+      strokeWidth={ICON_STROKE[weight]}
+      strokeDasharray={strokeDasharray}
+      strokeDashoffset={strokeDashoffset}
+    />
+  );
 }

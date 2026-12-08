@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 
 import { RADIUS, SPACING } from "../../constants/theme";
 import { touchSlop } from "../../layout/touchSlop";
+import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 
 export type SwitchSize = "medium" | "small";
@@ -64,17 +65,6 @@ const SIZES = {
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-// 시스템 "동작 줄이기" (iOS 동작 줄이기, Android 애니메이션 삭제). 켜고 끄면 따라간다
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
-    return () => sub.remove();
-  }, []);
-  return reduce;
-}
 
 // 켜면 1, 끄면 0 으로 가는 값. 처음 렌더는 그 값에서 시작해 움직이지 않는다 (Chromatic 이 중간을 찍지 않는다)
 function useProgress(on: boolean): Animated.Value {
