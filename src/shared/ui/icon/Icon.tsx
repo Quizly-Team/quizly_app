@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import type { Animated } from "react-native";
+
 // 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
@@ -74,6 +77,48 @@ export function Icon({
       strokeWidth={ICON_STROKE[weight]}
       strokeDasharray={strokeDasharray}
       strokeDashoffset={strokeDashoffset}
+    />
+  );
+}
+
+// lucide check "M20 6 9 17l-5-5" 의 길이 (11√2 + 5√2)
+const CHECK_LENGTH = 16 * Math.SQRT2;
+const CHECK_DASH = [CHECK_LENGTH, CHECK_LENGTH];
+
+// 체크는 MaterialCheckBox 의 trimPathEnd 처럼 그려진다. 선 속성은 Animated 가 lucide 안의 선까지 넣지 못해 값을 따라 다시 그린다 (docs/ai/plan/36.md Step 0-2)
+export function DrawnCheck({
+  grow,
+  size,
+  color,
+  isShown,
+}: {
+  grow: Animated.Value;
+  size: (typeof ICON_SIZE)[number];
+  color: string;
+  isShown: boolean;
+}) {
+  // 처음은 다 그린 체크다. 꺼진 칸이면 면이 투명해 보이지 않는다
+  const [drawn, setDrawn] = useState(1);
+  // grow 가 다른 값으로 바뀌면 (동작 줄이기, docs/ai/plan/46.md Step 8) 처음처럼 다 그린 체크다. listener 를 기다리면 칸보다 한 커밋 늦다
+  const [lastGrow, setLastGrow] = useState(grow);
+  if (lastGrow !== grow) {
+    setLastGrow(grow);
+    setDrawn(1);
+  }
+  useEffect(() => {
+    const id = grow.addListener(({ value }) => setDrawn(value));
+    return () => grow.removeListener(id);
+  }, [grow]);
+  if (!isShown) return null;
+  const isDrawing = drawn < 1;
+  return (
+    <Icon
+      name="check"
+      size={size}
+      weight="bold"
+      color={color}
+      strokeDasharray={isDrawing ? CHECK_DASH : undefined}
+      strokeDashoffset={isDrawing ? CHECK_LENGTH * (1 + drawn) : undefined}
     />
   );
 }
