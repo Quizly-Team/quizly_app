@@ -15,7 +15,8 @@
     "format:check": "oxfmt --check",
     "tokens:build": "node scripts/build-tokens.mjs",
     "storybook": "storybook dev",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "postinstall": "patch-package --error-on-fail"
   },
   "dependencies": {
     "@expo/ui": "~58.0.28",
@@ -50,6 +51,7 @@
     "@types/react": "~19.3.0",
     "oxfmt": "^0.78.0",
     "oxlint": "^1.93.0",
+    "patch-package": "^8.0.1",
     "storybook": "^10.6.9",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
