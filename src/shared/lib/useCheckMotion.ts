@@ -24,14 +24,15 @@ export function useCheckMotion(isOn: boolean) {
     [target],
   );
   useEffect(() => {
-    if (last.current === target) return;
-    last.current = target;
     if (reduceMotion) {
-      // 보이는 것은 still 이다. 동작 줄이기가 꺼질 때 이어 쓰도록 맞춰 둔다
+      // 보이는 것은 still 이다. 동작 줄이기가 꺼질 때 이어 쓰도록 맞춰 둔다. 움직이는 도중에 켜져 멈춘 값도 last 와 상관없이 여기서 끝 값이 된다 (docs/ai/plan/55.md Step 0-4)
+      last.current = target;
       grow.setValue(target);
       fade.setValue(target);
       return;
     }
+    if (last.current === target) return;
+    last.current = target;
     // 체크의 선은 native driver 가 받지 않아 두 값 모두 JS 로 돈다
     Animated.parallel([
       Animated.timing(grow, {
