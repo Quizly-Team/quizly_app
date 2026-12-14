@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet } from "react-native";
 
 import { RADIUS, SPACING } from "../../constants/theme";
@@ -89,15 +89,22 @@ function useRadioMotion(isOn: boolean) {
   const [size] = useState(() => new Animated.Value(1));
   const last = useRef(target);
   const reduceMotion = useReduceMotion();
+  // 동작 줄이기면 끝 값으로 만든 새 값을 준다. 있는 값을 setValue 로 바꾸면 그 값을 쓰는 뷰마다 따로 커밋되어 Android 가 사이 모양을 한 프레임 그린다. 새 값은 렌더에 실려 한 커밋에 간다 (docs/ai/plan/55.md Step 0-1)
+  const still = useMemo(
+    () => ({ fill: new Animated.Value(target), dot: new Animated.Value(target) }),
+    [target],
+  );
   useEffect(() => {
-    if (last.current === target) return;
-    last.current = target;
     if (reduceMotion) {
+      // 보이는 것은 still 이다. 동작 줄이기가 꺼질 때 이어 쓰도록 맞춰 둔다. 움직이는 도중에 켜져 멈춘 값도 last 와 상관없이 여기서 끝 값이 된다 (docs/ai/plan/55.md Step 0-4)
+      last.current = target;
       fill.setValue(target);
       dot.setValue(target);
       size.setValue(1);
       return;
     }
+    if (last.current === target) return;
+    last.current = target;
     const m = MOTION[target ? "on" : "off"];
     // 테두리 두께는 native driver 가 받지 않아 모두 JS 로 돈다
     const to = (value: Animated.Value, toValue: number, step: Step) =>
@@ -108,7 +115,8 @@ function useRadioMotion(isOn: boolean) {
       Animated.sequence([to(size, MOTION.dip, m.shrink), to(size, 1, m.grow)]),
     ]).start();
   }, [target, reduceMotion, fill, dot, size]);
-  return { fill, dot, size };
+  // size 는 바꿔 끼우지 않는다. 처음과 끝이 1 로 같아 새 값을 실어도 React 가 바뀐 props 로 보지 않아, 움직이다 setNativeProps 로 쓴 크기가 뷰에 남는다. 붙어 있는 원래 값에 effect 가 setValue(1) 해 뷰를 맞춘다 (docs/ai/plan/55.md Step 0-6)
+  return reduceMotion ? { ...still, size } : { fill, dot, size };
 }
 
 export function Radio({

@@ -75,9 +75,10 @@ function useProgress(on: boolean): Animated.Value {
   useEffect(() => {
     if (last.current === target) return;
     last.current = target;
-    // setValue 와 새 timing 은 도는 timing 을 멈추고 지금 자리에서 잇는다
+    // 새 timing 은 도는 timing 을 멈추고 지금 자리에서 잇는다
     if (reduceMotion) {
-      progress.setValue(target);
+      // 동작 줄이기면 0ms 로 native 에 맡긴다. setValue 는 native 로 움직인 적 없는 값이면 트랙과 손잡이를 따로 커밋해 Android 가 사이 모양을 한 프레임 그린다. native 는 두 뷰를 한 프레임에 바꾸고 값을 바꿔 끼우지 않아 움직이는 도중에 켰다 꺼도 중간 모양이 남지 않는다 (docs/ai/plan/55.md Step 0-2)
+      Animated.timing(progress, { toValue: target, duration: 0, useNativeDriver: true }).start();
       return;
     }
     Animated.timing(progress, { toValue: target, ...MOTION, useNativeDriver: true }).start();
