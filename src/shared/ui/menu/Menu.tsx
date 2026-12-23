@@ -34,7 +34,7 @@ const MENU_ELEVATION = 3;
 // 화면 끝 (안전 영역 안쪽) 과 메뉴 사이
 const EDGE = SPACING["8"];
 
-// Compose material3 DropdownMenu (Menu.kt) 값이다. 열 때 0.8 배에서 120ms LinearOutSlowIn 으로 커지고 30ms 에 나타난다. 닫을 때는 크기 그대로 75ms 에 사라진다
+// Compose material DropdownMenu (material/Menu.kt) 값이다. material3 는 용수철로 바뀌기 전 값이 이것이다 (docs/ai/plan/62.md 출처 재확인). 열 때 0.8 배에서 120ms LinearOutSlowIn 으로 커지고 30ms 에 나타난다. 닫을 때는 크기 그대로 75ms 에 사라진다
 export const MENU_MOTION = {
   from: 0.8,
   scaleIn: { duration: 120, easing: Easing.bezier(0, 0, 0.2, 1) },

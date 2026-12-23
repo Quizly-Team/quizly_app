@@ -27,7 +27,7 @@ type Tone = "normal" | "pressed" | "disabled";
 // 피그마 stroke 1. 두께 토큰이 없다. 선택된 칩은 같은 두께의 투명 테두리를 두어 크기가 같다
 const BORDER = 1;
 
-// 선택이 바뀌면 선택 면이 페이드로 덮이고 걷힌다. AOSP DrawableContainer (StateListDrawable 의 상태 전환 페이드) 가 선형으로 섞고, 시간은 framework config_shortAnimTime 200ms 다
+// 선택이 바뀌면 선택 면이 페이드로 덮이고 걷힌다. Material Chip 은 면 색을 바로 바꾼다. 페이드는 우리 선택이고 곡선은 AOSP DrawableContainer 의 선형 섞기, 시간은 framework config_shortAnimTime 200ms 다 (docs/ai/plan/66.md 출처 재확인)
 const MOTION = { duration: 200, easing: Easing.linear };
 
 // 피그마 Chip 세트 (95:389). 다크 값은 문서 프레임의 다크 예시 (95:519) 와 맞췄다. Hover 는 터치 기기에 없어 옮기지 않았다
