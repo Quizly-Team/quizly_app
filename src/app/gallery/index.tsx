@@ -19,6 +19,7 @@ export const GALLERY_PAGES = [
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
   { slug: "switch", title: "Switch" },
+  { slug: "tooltip", title: "Tooltip" },
 ] as const;
 
 export default function GalleryIndex() {
