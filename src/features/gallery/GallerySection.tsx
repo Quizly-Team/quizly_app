@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SPACING, TYPOGRAPHY } from "../../shared/constants/theme";
 import { themed } from "../../shared/theme/themed";
@@ -7,11 +8,17 @@ import { themed } from "../../shared/theme/themed";
 // 갤러리 페이지의 바탕. src/app 안의 파일은 _ 로 시작해도 라우트가 되어 (expo-router _ctx-shared.js) 여기 둔다
 export function GalleryPage({ children }: { children: ReactNode }) {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  // 가로에서 카메라 구멍과 둥근 모서리를 피한다 (BottomBar 와 같은 max(20, inset))
+  const sides = {
+    paddingLeft: Math.max(SPACING["20"], insets.left),
+    paddingRight: Math.max(SPACING["20"], insets.right),
+  };
   return (
     // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다. RN 기본값은 never 다
     <ScrollView
       style={styles.page}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, sides]}
       contentInsetAdjustmentBehavior="automatic"
     >
       {children}

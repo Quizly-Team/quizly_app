@@ -21,7 +21,7 @@ export interface HeaderProps {
 // 피그마 Bar 높이 44 와 그 안 간격 12
 const BAR_HEIGHT = SPACING["40"] + SPACING["4"];
 // 본문과 같은 좌우 여백. 피그마 예시 프레임의 좌우 20 이다
-const SIDE_MARGIN = SPACING["20"];
+export const SIDE_MARGIN = SPACING["20"];
 // Scroll Edge 흐림이 바 아래로 내려오는 길이. 피그마 Scroll Edge 가 Bar 아래 16 까지 덮는다
 const EDGE_HEIGHT = SPACING["16"];
 // Material AppBarLayout 의 lift on scroll 색 바뀜. motionDurationMedium2 300ms, motionEasingStandard cubic-bezier(0.2, 0, 0, 1)
