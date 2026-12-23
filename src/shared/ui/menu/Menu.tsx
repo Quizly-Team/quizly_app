@@ -23,6 +23,8 @@ export interface MenuProps {
   onClose: () => void;
   // MenuItem 들. Negative 는 맨 아래에 둔다
   children: ReactNode;
+  // 판 폭. Select 는 칸 폭에 맞춘다 (피그마 Select/Menu)
+  width?: number;
 }
 
 // 피그마 Menu 폭. 토큰에 없는 그림 값이다
@@ -51,7 +53,7 @@ const useTones = themed((c) =>
   }),
 );
 
-export function Menu({ visible, anchorRef, onClose, children }: MenuProps) {
+export function Menu({ visible, anchorRef, onClose, children, width = MENU_WIDTH }: MenuProps) {
   const t = useTones();
   const reduceMotion = useReduceMotion();
   const frame = useWindowDimensions();
@@ -80,7 +82,7 @@ export function Menu({ visible, anchorRef, onClose, children }: MenuProps) {
     anchor && height !== null
       ? placeMenu({
           anchor,
-          menu: { width: MENU_WIDTH, height },
+          menu: { width, height },
           bounds: {
             x: insets.left + EDGE,
             y: insets.top + EDGE,
@@ -141,6 +143,7 @@ export function Menu({ visible, anchorRef, onClose, children }: MenuProps) {
         style={[
           styles.panel,
           t.panel,
+          { width },
           placement && {
             left: placement.left,
             top: placement.top,
@@ -159,7 +162,6 @@ const styles = StyleSheet.create({
   // 피그마 shadow/2 는 0 8 24 -4. iOS 는 흐림의 반을 shadowRadius 로 받고 퍼짐은 없다. Android 는 elevation 이 그린다 (boxShadow 토큰은 아직 변환 안 됨, #6)
   panel: {
     position: "absolute",
-    width: MENU_WIDTH,
     padding: SPACING["4"],
     borderWidth: 1,
     borderRadius: RADIUS.md,
