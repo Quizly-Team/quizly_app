@@ -147,14 +147,14 @@ npm run build-storybook  # 정적 빌드
 
 네이티브 패키지 추가/제거, `app.json` 의 권한/플러그인/방향 변경 시 리빌드가 필요하다. JS/TS 만 고쳤으면 불필요하다.
 
-## 검증 환경 (2026-11-13 실측)
+## 검증 환경 (2026-11-13 실측, Android AVD 는 2026-12-14 갱신)
 
-| 환경               | 상태                                                                            |
-| ------------------ | ------------------------------------------------------------------------------- |
-| Android 태블릿 AVD | `ifent_tab_a15` (Android 15) 사용 가능                                          |
-| Android 폰 AVD     | **없다.** 폰 확인하려면 AVD 생성이 선행 조건                                    |
-| iOS 시뮬레이터     | Xcode 27.2 설치됨, **런타임 0개.** `xcodebuild -downloadPlatform iOS` 선행 필요 |
-| iOS 실기기, 스토어 | Apple Developer 계정 미확보                                                     |
+| 환경               | 상태                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| Android 태블릿 AVD | `quizly_tab_a15` (Android 15, 1200x1920, 240dpi). `ifent_tab_a15` 는 다른 프로젝트 것 |
+| Android 폰 AVD     | `quizly_phone_a15` (Android 15, Pixel 8, 1080x2400, 420dpi)                           |
+| iOS 시뮬레이터     | Xcode 27.2 설치됨, **런타임 0개.** `xcodebuild -downloadPlatform iOS` 선행 필요       |
+| iOS 실기기, 스토어 | Apple Developer 계정 미확보                                                           |
 
 iOS 시뮬레이터는 **유료 계정 없이 된다.** 계정이 막는 건 실기기 설치와 스토어 배포뿐이다.
 
