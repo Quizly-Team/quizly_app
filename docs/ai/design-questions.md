@@ -1,6 +1,13 @@
 # 디자이너 확인 질문 (2026-12-23)
 
-공용 컴포넌트 2차를 만들며 피그마에 값이 없어 구현에서 고른 것과, 피그마대로 못 그려 바꾼 것이다. 위에서부터 화면에 크게 보이는 순서다. 기기 스크린샷과 녹화는 `~/Desktop/quizly-qa-shots/` 에 있다.
+공용 컴포넌트 2차를 만들며 피그마에 값이 없어 구현에서 고른 것과, 피그마대로 못 그려 바꾼 것이다. 위에서부터 화면에 크게 보이는 순서다. 기기 스크린샷과 녹화는 작업자 Mac 의 `~/Desktop/quizly-qa-shots/` 에 있다 (레포에 넣지 않았다. 필요하면 전달한다).
+
+| 볼 것 | 폴더 |
+| --- | --- |
+| 움직임 녹화 (Android 폰, iPhone) | `motion/android-*.mp4`, `motion/ios-*.mp4` |
+| 다크 (Android 태블릿, iPhone, iPad) | `dark-tab/`, `dark-iphone/`, `dark-ipad/` |
+| 가로 (Android 태블릿, 폰, iPhone, iPad) | `landscape-tab/`, `landscape-phone/`, `landscape-iphone/`, `landscape-ipad/` |
+| Android Glass | `landscape-tab/glass.png`, `dark-tab/glass.png` |
 
 답은 질문마다 "좋다" 나 "이렇게 바꿔 달라" 한 줄이면 된다.
 
@@ -40,7 +47,7 @@
 - **무엇:** 피그마에 움직임이 없어 Android Material 기본 부품 값을 넣었다. 예: Menu 열림 120ms 커짐, Dialog 220ms, Toast 250ms 밑에서 올라옴, Tab 밑줄 250ms 미끄러짐, Spinner 한 바퀴 약 1.3초
 - **왜:** 기준이 없을 때 OS 사용자가 익숙한 값을 골랐다
 - **틀리면:** 느낌이 디자인 의도보다 빠르거나 느리다
-- **물을 것:** 녹화 (`~/Desktop/quizly-qa-shots/motion/`) 를 보고 다른 느낌이 필요한 것만 알려 달라
+- **물을 것:** 녹화 (`motion/`) 를 보고 다른 느낌이 필요한 것만 알려 달라
 
 ### 5. 동작 규칙 (피그마에 없음)
 
@@ -67,7 +74,7 @@
 
 ### 7. 다크 색을 토큰 이름으로 고른 곳
 
-피그마에 다크 그림이 없어 같은 역할의 토큰 다크 값을 썼다. 다크 스크린샷 (`~/Desktop/quizly-qa-shots/*dark*`) 으로 확인 부탁
+피그마에 다크 그림이 없어 같은 역할의 토큰 다크 값을 썼다. 다크 스크린샷 (`dark-tab/`, `dark-iphone/`, `dark-ipad/`) 으로 확인 부탁
 
 - 선택된 Chip 누름 `inverse.heavy`, Glass 아래 선 다크 `#3333334d`, Spinner 회색 `gray.alternative`, 퀴즈 선택 번호 `inverse.heavy`, Segmented 선택 누름 `#DCDCDC` (피그마 `#DEDEDE` 토큰 없음)
 
