@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RADIUS, SPACING } from "../../constants/theme";
 import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
-import { placeMenu, type Rect } from "./placeMenu";
+import { placeMenu, type Rect } from "../../lib/placement";
 
 export interface MenuProps {
   visible: boolean;
@@ -84,10 +84,10 @@ export function Menu({ visible, anchorRef, onClose, children, width = MENU_WIDTH
           anchor,
           menu: { width, height },
           bounds: {
-            x: insets.left + EDGE,
-            y: insets.top + EDGE,
-            width: frame.width - insets.left - insets.right - EDGE * 2,
-            height: frame.height - insets.top - insets.bottom - EDGE * 2,
+            left: insets.left + EDGE,
+            top: insets.top + EDGE,
+            right: frame.width - insets.right - EDGE,
+            bottom: frame.height - insets.bottom - EDGE,
           },
           gap: SPACING["4"],
         })

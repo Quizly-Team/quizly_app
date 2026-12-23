@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { GalleryPage, GallerySection } from "../../features/gallery/GallerySection";
 import { Button } from "../../shared/ui/button/Button";
 import { AnchoredTooltip } from "../../shared/ui/tooltip/AnchoredTooltip";
-import type { TooltipAlign, TooltipPlacement } from "../../shared/ui/tooltip/placement";
+import type { Side, TooltipAlign } from "../../shared/lib/placement";
 import { Tooltip } from "../../shared/ui/tooltip/Tooltip";
 
 const PLACEMENTS = ["top", "bottom", "left", "right"] as const;
@@ -13,7 +13,7 @@ const ALIGNS = ["start", "center", "end"] as const;
 interface DemoProps {
   buttonLabel: string;
   label: string;
-  placement: TooltipPlacement;
+  placement: Side;
   align?: TooltipAlign;
   hasCloseButton?: boolean;
 }
