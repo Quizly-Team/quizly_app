@@ -74,6 +74,8 @@ export function Checkbox({
     <Pressable
       accessibilityRole="checkbox"
       aria-checked={checked}
+      // RN Android 는 checked 가 "mixed" 일 때만 이름을 다시 만들어 mixed 에서 돌아와도 ", mixed" 가 남는다 (BaseViewManager.java 434-449). busy 키가 있으면 매번 다시 만든다. false 라 읽는 말은 늘지 않는다 (#44)
+      aria-busy={false}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       disabled={disabled}
