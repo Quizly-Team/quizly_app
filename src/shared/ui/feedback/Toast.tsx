@@ -29,6 +29,8 @@ export interface ToastProps {
   icon?: boolean;
   // 피그마 Action. 바로 할 동작 하나다. 누르면 onPress 뒤에 onHide 를 부른다 (Material Snackbar 도 버튼을 누르면 닫힌다)
   action?: { label: string; onPress: () => void };
+  // 피그마 "하단 버튼이 있으면 그 위에 뜹니다". 켜면 바 위 20 에 뜬다. 바가 안전 영역을 덮고 있어 그 값을 더하지 않는다
+  aboveBar?: boolean;
 }
 
 // 피그마 세트 설명 "3초 뒤 사라짐". Material Snackbar 는 SHORT 1500, LONG 2750 (SnackbarManager) 이고 피그마 값을 따른다
@@ -70,7 +72,8 @@ const useTones = themed((c) => ({
 
 const ACTION_SLOP = touchSlop(TYPOGRAPHY["text-1rg"].semibold.lineHeight);
 
-// 화면 맨 아래 가운데에 뜬다. 화면 루트의 마지막 자식으로 둔다 (ScrollView 안에 두면 내용과 같이 움직인다)
+// 부모 상자 맨 아래 가운데에 뜬다. 화면 루트의 마지막 자식으로 둔다 (ScrollView 안에 두면 내용과 같이 움직인다)
+// 하단 바 (BottomBar) 가 있으면 바 위를 채우는 flex: 1 상자, 곧 바의 앞 형제의 마지막 자식으로 두고 aboveBar 를 켠다. 바가 나중에 그려져 위를 덮으니 토스트는 바 밑에서 나와 올라온다
 export function Toast({
   visible,
   message,
@@ -78,6 +81,7 @@ export function Toast({
   type = "normal",
   icon = true,
   action,
+  aboveBar = false,
 }: ToastProps) {
   const t = useTones();
   const insets = useSafeAreaInsets();
@@ -109,7 +113,7 @@ export function Toast({
   }, [visible, message]);
 
   if (!mounted) return null;
-  const gap = insets.bottom + EDGE;
+  const gap = (aboveBar ? 0 : insets.bottom) + EDGE;
   // Material 처럼 제 높이와 아래 간격만큼 밑에서 올라온다. 높이를 재기 전 한 프레임은 숨긴다
   const slide = {
     opacity: height ? 1 : 0,

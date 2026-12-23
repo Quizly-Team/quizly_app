@@ -7,6 +7,7 @@ import { themed } from "../../shared/theme/themed";
 import { Button } from "../../shared/ui/button/Button";
 import { Dialog, type DialogLayout, type DialogType } from "../../shared/ui/feedback/Dialog";
 import { Toast, type ToastType } from "../../shared/ui/feedback/Toast";
+import { BottomBar } from "../../shared/ui/layout/BottomBar";
 
 const TOASTS: { type: ToastType; message: string; withAction?: boolean }[] = [
   { type: "normal", message: "알림 메시지" },
@@ -41,6 +42,7 @@ export default function FeedbackGallery() {
     closeButton: false,
   });
   const [log, setLog] = useState("아직 누르지 않았어요");
+  const [hasBar, setHasBar] = useState(false);
 
   const closeDialog = (result: string) => {
     setLog(result);
@@ -50,48 +52,60 @@ export default function FeedbackGallery() {
 
   return (
     <View style={styles.screen}>
-      <GalleryPage>
-        <GallerySection title="Toast">
-          {TOASTS.map((item) => (
-            <Button
-              key={item.message}
-              label={item.withAction ? `${item.type} + 버튼` : item.type}
-              onPress={() => setToast({ visible: true, ...item })}
-            />
-          ))}
-        </GallerySection>
-        {DIALOG_TYPES.map((type) => (
-          <GallerySection key={type} title={`Dialog ${type}`}>
-            {LAYOUTS.map((layout) => (
+      {/* 하단 바가 있으면 토스트는 바 위 상자 안에 뜬다 */}
+      <View style={styles.screen}>
+        <GalleryPage>
+          <GallerySection title="Toast">
+            {TOASTS.map((item) => (
               <Button
-                key={layout}
-                label={layout}
-                onPress={() => setDialog({ visible: true, type, layout, closeButton: false })}
+                key={item.message}
+                label={item.withAction ? `${item.type} + 버튼` : item.type}
+                onPress={() => setToast({ visible: true, ...item })}
               />
             ))}
             <Button
-              label="닫기(X) 포함"
-              onPress={() =>
-                setDialog({ visible: true, type, layout: "horizontal", closeButton: true })
-              }
+              variant="outlined"
+              label={hasBar ? "하단 바 끄기" : "하단 바 켜기"}
+              onPress={() => setHasBar(!hasBar)}
             />
           </GallerySection>
-        ))}
-        <GallerySection title="마지막 결과">
-          <Text style={text.log}>{log}</Text>
-        </GallerySection>
-      </GalleryPage>
-      <Toast
-        visible={toast.visible}
-        type={toast.type}
-        message={toast.message}
-        action={
-          toast.withAction
-            ? { label: "실행 취소", onPress: () => setLog("토스트 실행 취소") }
-            : undefined
-        }
-        onHide={() => setToast({ ...toast, visible: false })}
-      />
+          {DIALOG_TYPES.map((type) => (
+            <GallerySection key={type} title={`Dialog ${type}`}>
+              {LAYOUTS.map((layout) => (
+                <Button
+                  key={layout}
+                  label={layout}
+                  onPress={() => setDialog({ visible: true, type, layout, closeButton: false })}
+                />
+              ))}
+              <Button
+                label="닫기(X) 포함"
+                onPress={() =>
+                  setDialog({ visible: true, type, layout: "horizontal", closeButton: true })
+                }
+              />
+            </GallerySection>
+          ))}
+          <GallerySection title="마지막 결과">
+            <Text style={text.log}>{log}</Text>
+          </GallerySection>
+        </GalleryPage>
+        <Toast
+          aboveBar={hasBar}
+          visible={toast.visible}
+          type={toast.type}
+          message={toast.message}
+          action={
+            toast.withAction
+              ? { label: "실행 취소", onPress: () => setLog("토스트 실행 취소") }
+              : undefined
+          }
+          onHide={() => setToast({ ...toast, visible: false })}
+        />
+      </View>
+      {hasBar && (
+        <BottomBar label="저장" onPress={() => setToast({ visible: true, ...TOASTS[1] })} />
+      )}
       <Dialog
         visible={dialog.visible}
         {...(dialog.type === "alert" ? { type: "alert" as const } : { type: dialog.type })}
@@ -108,6 +122,6 @@ export default function FeedbackGallery() {
 }
 
 const styles = StyleSheet.create({
-  // 토스트는 스크롤 밖, 화면 바닥에 붙는다
+  // 토스트는 스크롤 밖, 화면 바닥이나 하단 바 위에 붙는다
   screen: { flex: 1 },
 });
