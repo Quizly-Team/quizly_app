@@ -8,7 +8,12 @@ import { themed } from "../../shared/theme/themed";
 export function GalleryPage({ children }: { children: ReactNode }) {
   const styles = useStyles();
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다. RN 기본값은 never 다
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       {children}
     </ScrollView>
   );
