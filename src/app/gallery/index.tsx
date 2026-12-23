@@ -18,6 +18,7 @@ export const GALLERY_PAGES = [
   { slug: "icon", title: "Icon" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
+  { slug: "segmented", title: "Segmented" },
   { slug: "switch", title: "Switch" },
 ] as const;
 
