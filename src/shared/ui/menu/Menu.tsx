@@ -107,11 +107,13 @@ export function Menu({ visible, anchorRef, onClose, children, width = MENU_WIDTH
       ]).start();
       return;
     }
+    // 떠 있지 않으면 닫을 것이 없다. 붙지 않은 뷰의 native 움직임은 다음에 붙을 때 끝나서, 그 콜백이 막 연 메뉴를 닫는다 (#113)
+    if (!isShown) return;
     Animated.timing(opacity, { toValue: 0, ...MENU_MOTION.fadeOut, useNativeDriver: true }).start(
       // 닫는 도중 다시 열리면 끝나지 않은 채 멈춘다. 그때는 Modal 을 내리지 않는다
       ({ finished }) => finished && setIsShown(false),
     );
-  }, [visible, isPlaced, reduceMotion, opacity, scale]);
+  }, [visible, isShown, isPlaced, reduceMotion, opacity, scale]);
 
   // 동작 줄이기에서는 움직이는 값을 쓰지 않아 자리를 잡는 순간 한 번에 보인다
   const motion = reduceMotion

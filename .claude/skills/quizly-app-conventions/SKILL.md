@@ -96,7 +96,7 @@ export function Box() {
 | `ColorSchemeOverride` 는 `.storybook/preview.tsx` 만 쓴다. 모드에 따라 모양이 달라야 하면 `useColorScheme` 을 직접 부르지 않고 `themed` 를 거친다 | 덮은 값은 `themed` 안에서만 읽힌다. 직접 부르면 Chromatic 다크 스냅샷에서 그 부분만 라이트로 찍힌다 |
 | `themed` 가 준 훅은 `use` 로 시작하는 이름에 담고 early return 앞에서 부른다 | 훅 규칙 |
 | 피그마 hex 로 토큰을 찾을 때 다크 값까지 맞는 토큰을 고른다. 라이트 hex 가 같아도 다크에서 갈라지는 쌍이 있다 (`static.white` 와 `background.normal`, `background.elevated`. `gray.normal` 과 `inverse.strong`) | 라이트 스냅샷은 같아서 리뷰에서 안 보인다. Badge Solid Gray 가 그랬다 (`docs/ai/plan/24.md` Step 0-4) |
-| 화면 바탕과 내비게이션 테마(헤더)는 아직 모드를 따르지 않는다 | 앱 셸 다크는 따로 한다 (`docs/ai/plan/24.md` §2). 그 작업이 이 행을 고친다 |
+| 화면 바탕과 내비게이션 테마(헤더)는 `src/app/_layout.tsx` 의 `ThemeProvider` 에 `useNavigationTheme` (`src/shared/theme/navigationTheme.ts`) 를 넣어 모드를 따른다 | 테마의 `dark` 가 iOS 머리줄의 모드가 된다. 라이트로 두면 다크 기기에서 제목과 바 버튼이 검게 남는다 (#101) |
 
 ## 아이콘
 

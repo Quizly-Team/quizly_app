@@ -11,7 +11,12 @@ const SIZES = ["small", "medium", "large"] as const;
 export default function SpinnerGallery() {
   const styles = useStyles();
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다 (#92)
+      contentInsetAdjustmentBehavior="automatic"
+    >
       {COLORS.map((color) => (
         <View key={color} style={styles.group}>
           <Text style={styles.label}>{color}</Text>
