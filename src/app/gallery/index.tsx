@@ -25,6 +25,7 @@ export const GALLERY_PAGES = [
   { slug: "layout", title: "Layout" },
   { slug: "menu", title: "Menu" },
   { slug: "quiz", title: "Quiz" },
+  { slug: "quiz-sheet", title: "Quiz Sheet" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
   { slug: "segmented", title: "Segmented" },
