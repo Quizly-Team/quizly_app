@@ -21,10 +21,11 @@ export type GlassItemProps = GlassItemContent & {
 };
 
 // 피그마 Glass/Group 은 항목 1~3 칸이다. Direction=Vertical 은 iPhone Duo 에서 시스템이 그리는 모양의 시안이라 앱이 그리지 않는다
-export type GlassItems =
-  | readonly [GlassItemProps]
-  | readonly [GlassItemProps, GlassItemProps]
-  | readonly [GlassItemProps, GlassItemProps, GlassItemProps];
+// Item 은 항목을 좁힐 때 준다 (헤더는 SF Symbol 짝이 있는 아이콘만, src/shared/ui/header/headerItems.ts)
+export type GlassItems<Item extends GlassItemProps = GlassItemProps> =
+  | readonly [Item]
+  | readonly [Item, Item]
+  | readonly [Item, Item, Item];
 
 export interface GlassGroupProps {
   items: GlassItems;
@@ -88,8 +89,7 @@ interface GlassItemViewProps {
   showPressed: boolean;
 }
 
-// 판 없이 항목만 그릴 때도 쓴다 (iOS 26 헤더는 시스템이 판을 그린다, src/shared/ui/header/Header.tsx)
-export function GlassItem({ item, showPressed }: GlassItemViewProps) {
+function GlassItem({ item, showPressed }: GlassItemViewProps) {
   const t = useTones();
   const [isPressed, setIsPressed] = useState(false);
   const opacity = useFade((showPressed && isPressed) || item.selected === true, FACE_MOTION);

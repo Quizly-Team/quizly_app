@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
 import type { GlassItems } from "../glass/GlassGroup";
-import { Header, HeaderButtons, type HeaderProps } from "./Header";
+import { Header, type HeaderProps } from "./Header";
+import { type HeaderItems, toBarItems } from "./headerItems";
 
 // 피그마 쓰는 규칙: Safe Area 바로 아래에 두고, Safe Area 가 없는 화면 (휴대폰 가로) 은 12 띄운다
 const NO_INSET_GAP = SPACING["12"];
@@ -33,9 +34,11 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
 }
 
 // 화면이 쓰는 머리줄 옵션. 화면 파일에서 <Stack.Screen options={headerOptions({ title, left, right })} /> 로 쓴다.
-// iOS 는 native Stack 이 그린다. 시스템이 유리 판과 뒤로 버튼, 스크롤 흐림을 그리고 iPhone Duo 같은 곳에서 버튼을 옮긴다.
-// Android 는 피그마 모양을 Header 로 그린다 (피그마 Glass 와 Header 쓰는 규칙, docs/ai/plan/85.md)
-export function headerOptions(header: HeaderProps): NativeStackNavigationOptions {
+// iOS 는 native Stack 이 그린다. 버튼도 시스템 바 버튼 (SF Symbol) 이라 시스템이 유리 판과 뒤로 버튼, 스크롤 흐림을 그리고 iPhone Duo 에서 버튼을 옆 세로 바로 옮긴다.
+// Android 는 피그마 모양을 Header 로 그린다 (피그마 Glass 와 Header 쓰는 규칙, docs/ai/plan/85.md, 96.md)
+export function headerOptions(
+  header: HeaderProps & { left?: HeaderItems; right?: HeaderItems },
+): NativeStackNavigationOptions {
   if (Platform.OS !== "ios") {
     return {
       headerShown: true,
@@ -61,8 +64,8 @@ export function headerOptions(header: HeaderProps): NativeStackNavigationOptions
     // 피그마 Scroll Edge 는 soft 하나다
     scrollEdgeEffects: { top: "soft" },
     // 없으면 시스템 뒤로 버튼이 남는다. 키를 늘 두어 옵션을 바꿀 때 이전 버튼이 남지 않는다
-    headerLeft: left ? () => <HeaderButtons items={left} /> : undefined,
-    headerRight: right ? () => <HeaderButtons items={right} /> : undefined,
+    unstable_headerLeftItems: left ? () => toBarItems(left) : undefined,
+    unstable_headerRightItems: right ? () => toBarItems(right) : undefined,
   };
 }
 

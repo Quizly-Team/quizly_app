@@ -1,19 +1,10 @@
-import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { useMemo, useState } from "react";
-import {
-  Animated,
-  Easing,
-  type LayoutChangeEvent,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Easing, type LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
 
 import { LAYOUT, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { useFade } from "../../lib/useFade";
 import { themed } from "../../theme/themed";
-import { GlassGroup, GlassItem, type GlassItems } from "../glass/GlassGroup";
+import { GlassGroup, type GlassItems } from "../glass/GlassGroup";
 
 export interface HeaderProps {
   // 피그마 Title Text. 없으면 Show Title 끔이다. 버튼 자리는 그대로다
@@ -35,20 +26,6 @@ const SIDE_MARGIN = SPACING["20"];
 const EDGE_HEIGHT = SPACING["16"];
 // Material AppBarLayout 의 lift on scroll 색 바뀜. motionDurationMedium2 300ms, motionEasingStandard cubic-bezier(0.2, 0, 0, 1)
 const EDGE_MOTION = { in: 300, out: 300, easing: Easing.bezier(0.2, 0, 0, 1) };
-
-// 한 묶음의 버튼. iOS 26 머리줄에서는 시스템이 묶음마다 유리 판 하나를 그려 항목만 놓는다. 그 밖에는 피그마 판까지 그린다
-export function HeaderButtons({ items }: { items: GlassItems }) {
-  if (Platform.OS === "ios" && isLiquidGlassAvailable()) {
-    return (
-      <View style={styles.row}>
-        {items.map((item) => (
-          <GlassItem key={item.icon ?? item.label} item={item} showPressed />
-        ))}
-      </View>
-    );
-  }
-  return <GlassGroup items={items} />;
-}
 
 // 화면 맨 위 머리 줄의 피그마 모양. Android 머리줄과 Storybook 이 그린다. 화면은 headerOptions 로 쓴다
 export function Header({
@@ -78,7 +55,7 @@ export function Header({
           <View style={isCenter ? side : undefined}>
             {left && (
               <View onLayout={measure("left")}>
-                <HeaderButtons items={left} />
+                <GlassGroup items={left} />
               </View>
             )}
           </View>
@@ -94,7 +71,7 @@ export function Header({
           <View style={isCenter ? [side, styles.end] : undefined}>
             {right && (
               <View onLayout={measure("right")}>
-                <HeaderButtons items={right} />
+                <GlassGroup items={right} />
               </View>
             )}
           </View>
@@ -132,7 +109,6 @@ const styles = StyleSheet.create({
     maxWidth: LAYOUT["content-max"],
     alignSelf: "center",
   },
-  row: { flexDirection: "row", alignItems: "center" },
   side: { flexGrow: 1, flexBasis: 0, flexDirection: "row" },
   end: { justifyContent: "flex-end" },
   centerTitle: { flexShrink: 1, alignItems: "center" },
