@@ -1,0 +1,30 @@
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/appearance/TabsAppearanceApplicator.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/appearance/TabsAppearanceApplicator.kt
+index cbe9b97..86b9934 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/appearance/TabsAppearanceApplicator.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/appearance/TabsAppearanceApplicator.kt
+@@ -241,19 +241,19 @@ internal class TabsAppearanceApplicator(
+                 with SP, if there will be a need for skipping scale, the we should introduce similar
+                 `allowFontScaling` prop.
+              */
++            // quizly 패치 (docs/ai/plan/22.md Q4). 탭 글자는 시스템 글자 크기를 따르지 않는다. 크기를 주면 DIP 로 넣고,
++            // 주지 않으면 Material 이 넣은 배율 없는 크기 (labelFontScalingEnabled=false) 를 그대로 둔다
+             val smallFontSize =
+-                tabBarAppearance?.tabBarItemTitleSmallLabelFontSize?.takeIf { it > 0 }?.let { PixelUtil.toPixelFromSP(it) }
+-                    ?: context.resources.getDimension(R.dimen.design_bottom_navigation_text_size)
++                tabBarAppearance?.tabBarItemTitleSmallLabelFontSize?.takeIf { it > 0 }?.let { PixelUtil.toPixelFromDIP(it) }
+             val largeFontSize =
+-                tabBarAppearance?.tabBarItemTitleLargeLabelFontSize?.takeIf { it > 0 }?.let { PixelUtil.toPixelFromSP(it) }
+-                    ?: context.resources.getDimension(R.dimen.design_bottom_navigation_text_size)
++                tabBarAppearance?.tabBarItemTitleLargeLabelFontSize?.takeIf { it > 0 }?.let { PixelUtil.toPixelFromDIP(it) }
+ 
+             // Inactive
+-            smallLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, smallFontSize)
++            smallFontSize?.let { smallLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, it) }
+             smallLabel.typeface = fontFamily
+ 
+             // Active
+-            largeLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, largeFontSize)
++            largeFontSize?.let { largeLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, it) }
+             largeLabel.typeface = fontFamily
+         }
+     }

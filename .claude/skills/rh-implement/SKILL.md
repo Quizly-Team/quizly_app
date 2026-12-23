@@ -71,7 +71,7 @@ description: >
 
 - 승인된 plan 이 계약이다. 즉흥 편집 금지, 새 범위는 planner 로.
 - 게이트는 **절대 0건**이다. 베이스라인을 도입하지 않는다.
-- **실패하는 테스트를 고쳐서 통과시키지 않는다.** 터치 타겟 테스트처럼 미해결 결정을 막고 있는 테스트가 있다. 그걸 무력화하는 diff 는 Critical 이다.
+- **실패하는 테스트를 고쳐서 통과시키지 않는다.** 터치 최소값의 OS 하한은 `theme.test.ts` 의 `PLATFORM` 하한 단언 (iOS 44 이상, Android 48 이상) 이다 (#37 에서 `layout.touch-min` 40 미결을 닫았다). **그 단언을 약화시키거나 삭제하는 diff 는 Critical 이다.**
 - 구현자와 비평자는 절대 `git commit` / `git push` / `gh pr create` 를 하지 않는다.
 - `git add -A` 를 쓰지 않는다.
 - `docs/ai/**` 를 지우지 않는다.
