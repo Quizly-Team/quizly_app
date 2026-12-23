@@ -6,6 +6,7 @@ import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Circle from "lucide-react-native/icons/circle";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import CircleX from "lucide-react-native/icons/circle-x";
@@ -26,6 +27,7 @@ export const ICONS = {
   "chevron-down": ChevronDown,
   "chevron-right": ChevronRight,
   "chevron-up": ChevronUp,
+  circle: Circle,
   "circle-alert": CircleAlert,
   "circle-check": CircleCheck,
   "circle-x": CircleX,
@@ -44,8 +46,8 @@ export type IconName = keyof typeof ICONS;
 // 피그마 Icon 페이지(62:2)의 Weight. lucide 기본값 2 를 두면 전부 Bold 가 된다
 export const ICON_STROKE = { regular: 1.5, bold: 2 } as const;
 
-// 피그마 Icon / Size (62:857) 와 Control/Checkbox Small 의 표시 12. 토큰에 아이콘 크기가 없어 여기 둔다
-export const ICON_SIZE = [12, 14, 16, 20, 24, 28, 32, 40] as const;
+// 피그마 Icon / Size (62:857) 와 Control/Checkbox Small 의 표시 12, Quiz/OX Option 의 기호 48, 64. 토큰에 아이콘 크기가 없어 여기 둔다
+export const ICON_SIZE = [12, 14, 16, 20, 24, 28, 32, 40, 48, 64] as const;
 
 interface IconProps {
   name: IconName;
