@@ -9,6 +9,7 @@ import { themed } from "../../shared/theme/themed";
 export const GALLERY_PAGES = [
   { slug: "accordion", title: "Accordion" },
   { slug: "badge", title: "Badge" },
+  { slug: "bottom-sheet", title: "Bottom Sheet" },
   { slug: "button", title: "Button" },
   { slug: "callout", title: "Callout" },
   { slug: "cell", title: "Cell" },
@@ -17,7 +18,9 @@ export const GALLERY_PAGES = [
   { slug: "chip", title: "Chip" },
   { slug: "divider", title: "Divider" },
   { slug: "feedback", title: "Feedback" },
+  { slug: "glass", title: "Glass" },
   { slug: "icon", title: "Icon" },
+  { slug: "input", title: "Input" },
   { slug: "menu", title: "Menu" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
@@ -25,6 +28,7 @@ export const GALLERY_PAGES = [
   { slug: "spinner", title: "Spinner" },
   { slug: "switch", title: "Switch" },
   { slug: "tab", title: "Tab" },
+  { slug: "tooltip", title: "Tooltip" },
 ] as const;
 
 export default function GalleryIndex() {
