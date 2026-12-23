@@ -4,6 +4,7 @@ import type { Animated } from "react-native";
 // 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
@@ -28,6 +29,7 @@ import { themed } from "../../theme/themed";
 export const ICONS = {
   check: Check,
   "chevron-down": ChevronDown,
+  "chevron-left": ChevronLeft,
   "chevron-right": ChevronRight,
   "chevron-up": ChevronUp,
   "circle-alert": CircleAlert,
