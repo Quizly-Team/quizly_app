@@ -23,6 +23,7 @@ export const GALLERY_PAGES = [
   { slug: "icon", title: "Icon" },
   { slug: "input", title: "Input" },
   { slug: "menu", title: "Menu" },
+  { slug: "quiz", title: "Quiz" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
   { slug: "segmented", title: "Segmented" },
