@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLOR_SCHEMES, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
 import type { GlassItems } from "../glass/GlassGroup";
-import { Header, type HeaderProps, SIDE_MARGIN } from "./Header";
+import { Header, type HeaderProps } from "./Header";
 import { type HeaderItems, toBarItems } from "./headerItems";
 
 // 피그마 쓰는 규칙: Safe Area 바로 아래에 두고, Safe Area 가 없는 화면 (휴대폰 가로) 은 12 띄운다
@@ -21,12 +21,11 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
   const t = useStyles();
   const insets = useSafeAreaInsets();
   const top = Math.max(insets.top, NO_INSET_GAP);
-  // 가로에서 카메라 구멍과 둥근 모서리를 피한다. 좌우 여백은 BottomBar 처럼 max(20, inset) 이 되게 모자란 만큼만 더한다
-  const sides = {
-    paddingLeft: Math.max(0, insets.left - SIDE_MARGIN),
-    paddingRight: Math.max(0, insets.right - SIDE_MARGIN),
-  };
-  const inset = [t.inset, { paddingTop: top }, sides];
+  // 가로에서 카메라 구멍과 둥근 모서리를 피한다. Header 의 좌우 20 은 그 안쪽에 더해진다
+  const inset = [
+    t.inset,
+    { paddingTop: top, paddingLeft: insets.left, paddingRight: insets.right },
+  ];
   const backItems: GlassItems | undefined = back
     ? [{ icon: "arrow-left", accessibilityLabel: "뒤로", onPress: () => navigation.goBack() }]
     : undefined;
