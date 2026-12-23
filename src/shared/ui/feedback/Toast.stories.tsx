@@ -6,6 +6,7 @@ import { fn } from "storybook/test";
 
 import { SPACING } from "../../constants/theme";
 import { Button } from "../button/Button";
+import { BottomBar } from "../layout/BottomBar";
 import { Toast, type ToastProps } from "./Toast";
 
 // 피그마 Toast 문서 프레임 (126:763) 의 소개, 종류, 속성, 사용과 세트 (126:792) 설명을 옮겼다. 가운뎃점은 원문 그대로다 (사람 결정, docs/ai/plan/36.md Q4)
@@ -37,7 +38,8 @@ const DOCS = `잠깐 나타났다 사라지는 알림입니다. 저장 · 삭제
 const CANVAS_HEIGHT = 240;
 
 const styles = StyleSheet.create({
-  canvas: { height: CANVAS_HEIGHT, padding: SPACING["16"], alignItems: "flex-start" },
+  frame: { height: CANVAS_HEIGHT },
+  canvas: { flex: 1, padding: SPACING["16"], alignItems: "flex-start" },
 });
 
 // 피그마 속성 Action 은 켜고 끄기와 글자다. 코드는 action 객체가 있으면 그린다
@@ -72,6 +74,7 @@ const meta = {
     icon: true,
     withAction: false,
     actionLabel: "실행 취소",
+    aboveBar: false,
     onHide: fn(),
     onActionPress: fn(),
   },
@@ -80,17 +83,22 @@ const meta = {
   },
   render: function Render({ withAction, actionLabel, onActionPress, ...args }) {
     const [, updateArgs] = useArgs<ToastArgs>();
+    const show = () => updateArgs({ visible: true });
+    // aboveBar 를 켜면 아래에 하단 바를 두고 토스트를 그 위 상자에 넣는다. 바의 저장을 눌러도 뜬다
     return (
-      <View style={styles.canvas}>
-        <Button label="띄우기" onPress={() => updateArgs({ visible: true })} />
-        <Toast
-          {...args}
-          action={withAction ? { label: actionLabel, onPress: onActionPress } : undefined}
-          onHide={() => {
-            args.onHide();
-            updateArgs({ visible: false });
-          }}
-        />
+      <View style={styles.frame}>
+        <View style={styles.canvas}>
+          <Button label="띄우기" onPress={show} />
+          <Toast
+            {...args}
+            action={withAction ? { label: actionLabel, onPress: onActionPress } : undefined}
+            onHide={() => {
+              args.onHide();
+              updateArgs({ visible: false });
+            }}
+          />
+        </View>
+        {args.aboveBar && <BottomBar label="저장" onPress={show} />}
       </View>
     );
   },
