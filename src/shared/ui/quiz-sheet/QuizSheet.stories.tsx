@@ -7,7 +7,8 @@ import { fn } from "storybook/test";
 
 import { SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
-import { QuizSheet, type QuizSheetProps } from "./QuizSheet";
+import { Explanation, type ExplanationProps } from "../quiz/Explanation";
+import { type QuizResult, QuizSheet, type QuizSheetProps } from "./QuizSheet";
 
 // 피그마 Quiz / Bottom Sheet 문서 프레임 (394:2152) 의 소개, 방향, 상태, 사용, 속성과 세트 (393:2101) 설명을 옮겼다. 가운뎃점과 줄표도 원문 그대로다 (사람 결정, docs/ai/plan/36.md Q4)
 const DESCRIPTION = `문제를 풀 때 쓰는 학습용 하단 시트입니다. 휴대폰처럼 좁은 화면에서 태블릿의 오른쪽 · 아래 패널 대신 채점 결과, 해설, 응시 현황, 문제 이동을 담습니다. 접혀 있을 때는 뒤를 덮지 않아 보기를 보면서 쓸 수 있습니다. 홍보 · 약관처럼 문제와 상관없는 내용은 Bottom Sheet를 씁니다.
@@ -63,13 +64,20 @@ const useStyles = themed((c) =>
   }),
 );
 
-// 해설 자리. Quiz / Explanation (#84) 이 머지되면 그것으로 바꾼다
-const EXPLANATION = [
-  "4번 보기 내용",
-  "정답 해설 내용입니다. 왜 이 보기가 맞는지 설명합니다.",
-  "2번 보기 내용",
-  "내가 고른 보기가 왜 틀렸는지 설명합니다.",
-];
+// 시트의 result 와 같은 결과의 해설. 결과가 없는 화면 (실전 모의고사) 에는 해설도 없다
+const ANSWER = {
+  marker: "4",
+  title: "4번 보기 내용",
+  body: "정답 해설 내용입니다. 왜 이 보기가 맞는지 설명합니다.",
+};
+const EXPLANATION: Record<QuizResult, ExplanationProps> = {
+  correct: { result: "correct", answer: ANSWER },
+  wrong: {
+    result: "wrong",
+    answer: ANSWER,
+    mine: { marker: "2", title: "2번 보기 내용", body: "내가 고른 보기가 왜 틀렸는지 설명합니다." },
+  },
+};
 
 type SheetArgs = QuizSheetProps & { onToggle: (expanded: boolean) => void };
 
@@ -107,11 +115,7 @@ function Sheet({ onToggle, ...args }: SheetArgs) {
           },
         }}
       >
-        {EXPLANATION.map((line, i) => (
-          <Text key={line} style={i % 2 === 0 ? styles.heading : styles.body}>
-            {line}
-          </Text>
-        ))}
+        {args.result && <Explanation {...EXPLANATION[args.result]} />}
       </QuizSheet>
     </View>
   );

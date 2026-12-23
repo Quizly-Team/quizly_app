@@ -1,24 +1,32 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { GalleryPage, GallerySection } from "../../features/gallery/GallerySection";
-import { SPACING, TYPOGRAPHY } from "../../shared/constants/theme";
-import { themed } from "../../shared/theme/themed";
 import { Button } from "../../shared/ui/button/Button";
+import { Explanation, type ExplanationProps } from "../../shared/ui/quiz/Explanation";
 import { type QuizResult, QuizSheet } from "../../shared/ui/quiz-sheet/QuizSheet";
 
 // 피그마 예시 셋: 일반 퀴즈, 실전 모의고사 (결과 끔, 내용 켬), 온보딩 체험 (손잡이 끔)
 type Mode = "quiz" | "exam" | "onboarding";
 
-// 해설 자리. Quiz / Explanation (#84) 이 머지되면 그것으로 바꾼다. 길게 두어 최대 높이에서 스크롤을 본다
-const EXPLANATION = Array.from({ length: 8 }, (_, i) =>
-  i % 2 === 0 ? `${i / 2 + 1}번 보기 내용` : "이 보기가 왜 맞고 틀린지 설명하는 해설 내용입니다.",
-);
+// 시트의 result 와 같은 결과의 해설. 해설을 길게 두어 최대 높이에서 스크롤을 본다
+const LONG_BODY = Array.from(
+  { length: 4 },
+  () => "이 보기가 왜 맞고 틀린지 설명하는 해설 내용입니다.",
+).join(" ");
+const ANSWER = { marker: "4", title: "4번 보기 내용", body: LONG_BODY };
+const EXPLANATION: Record<QuizResult, ExplanationProps> = {
+  correct: { result: "correct", answer: ANSWER },
+  wrong: {
+    result: "wrong",
+    answer: ANSWER,
+    mine: { marker: "2", title: "2번 보기 내용", body: LONG_BODY },
+  },
+};
 
 const CHOICES = ["1번 보기", "2번 보기", "3번 보기", "4번 보기"];
 
 export default function QuizSheetGallery() {
-  const styles = useStyles();
   const [mode, setMode] = useState<Mode>("quiz");
   const [result, setResult] = useState<QuizResult>("wrong");
   const [expanded, setExpanded] = useState(false);
@@ -67,23 +75,10 @@ export default function QuizSheetGallery() {
                 },
         }}
       >
-        <View style={styles.explanation}>
-          {EXPLANATION.map((line, i) => (
-            <Text key={`${i}${line}`} style={i % 2 === 0 ? styles.heading : styles.body}>
-              {line}
-            </Text>
-          ))}
-        </View>
+        {mode !== "exam" && <Explanation {...EXPLANATION[result]} />}
       </QuizSheet>
     </View>
   );
 }
 
-const useStyles = themed((c) =>
-  StyleSheet.create({
-    screen: { flex: 1 },
-    explanation: { gap: SPACING["8"] },
-    heading: { ...TYPOGRAPHY["text-1rg"].semibold, color: c.gray.normal },
-    body: { ...TYPOGRAPHY["text-1rg"].regular, color: c.gray.neutral },
-  }),
-);
+const styles = StyleSheet.create({ screen: { flex: 1 } });
