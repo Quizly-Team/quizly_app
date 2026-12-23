@@ -14,12 +14,18 @@ export const GALLERY_PAGES = [
   { slug: "cell", title: "Cell" },
   { slug: "check-mark", title: "Check Mark" },
   { slug: "checkbox", title: "Checkbox" },
+  { slug: "chip", title: "Chip" },
   { slug: "divider", title: "Divider" },
+  { slug: "feedback", title: "Feedback" },
   { slug: "icon", title: "Icon" },
   { slug: "layout", title: "Layout" },
+  { slug: "menu", title: "Menu" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
+  { slug: "segmented", title: "Segmented" },
+  { slug: "spinner", title: "Spinner" },
   { slug: "switch", title: "Switch" },
+  { slug: "tab", title: "Tab" },
 ] as const;
 
 export default function GalleryIndex() {
