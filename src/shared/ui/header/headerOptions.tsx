@@ -1,5 +1,4 @@
 import type { NativeStackHeaderProps, NativeStackNavigationOptions } from "expo-router";
-import { useMemo } from "react";
 import { DynamicColorIOS, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,7 +21,11 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
   const t = useStyles();
   const insets = useSafeAreaInsets();
   const top = Math.max(insets.top, NO_INSET_GAP);
-  const inset = useMemo(() => [t.inset, { paddingTop: top }], [t.inset, top]);
+  // 가로에서 카메라 구멍과 둥근 모서리를 피한다. Header 의 좌우 20 은 그 안쪽에 더해진다
+  const inset = [
+    t.inset,
+    { paddingTop: top, paddingLeft: insets.left, paddingRight: insets.right },
+  ];
   const backItems: GlassItems | undefined = back
     ? [{ icon: "arrow-left", accessibilityLabel: "뒤로", onPress: () => navigation.goBack() }]
     : undefined;
