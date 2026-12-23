@@ -14,6 +14,7 @@ export const GALLERY_PAGES = [
   { slug: "cell", title: "Cell" },
   { slug: "check-mark", title: "Check Mark" },
   { slug: "checkbox", title: "Checkbox" },
+  { slug: "chip", title: "Chip" },
   { slug: "divider", title: "Divider" },
   { slug: "icon", title: "Icon" },
   { slug: "radio", title: "Radio" },
