@@ -9,6 +9,7 @@ import { themed } from "../../shared/theme/themed";
 export const GALLERY_PAGES = [
   { slug: "accordion", title: "Accordion" },
   { slug: "badge", title: "Badge" },
+  { slug: "bottom-sheet", title: "Bottom Sheet" },
   { slug: "button", title: "Button" },
   { slug: "callout", title: "Callout" },
   { slug: "cell", title: "Cell" },
