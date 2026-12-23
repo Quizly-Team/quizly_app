@@ -1,0 +1,45 @@
+import type { ReactNode } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+
+import { SPACING, TYPOGRAPHY } from "../../shared/constants/theme";
+import { themed } from "../../shared/theme/themed";
+
+// 갤러리 페이지의 바탕. src/app 안의 파일은 _ 로 시작해도 라우트가 되어 (expo-router _ctx-shared.js) 여기 둔다
+export function GalleryPage({ children }: { children: ReactNode }) {
+  const styles = useStyles();
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      {children}
+    </ScrollView>
+  );
+}
+
+interface GallerySectionProps {
+  title: string;
+  children: ReactNode;
+  // 폭을 채우는 컴포넌트 (Cell, Accordion, Callout) 는 세로로 쌓는다. 기본은 가로로 늘어놓고 넘치면 줄을 바꾼다
+  column?: boolean;
+}
+
+export function GallerySection({ title, children, column = false }: GallerySectionProps) {
+  const styles = useStyles();
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      <View style={column ? styles.column : styles.row}>{children}</View>
+    </View>
+  );
+}
+
+const useStyles = themed((c) =>
+  StyleSheet.create({
+    page: { flex: 1, backgroundColor: c.background.normal },
+    content: { padding: SPACING["20"], gap: SPACING["32"] },
+    section: { gap: SPACING["12"] },
+    title: { ...TYPOGRAPHY["text-1sm"].semibold, color: c.gray.alternative },
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING["16"] },
+    column: { gap: SPACING["12"] },
+  }),
+);
