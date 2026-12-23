@@ -22,3 +22,7 @@ jobs:
       - uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18, 2026-11-27 에 고정
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          # TurboSnap. 바뀐 파일이 닿는 story 만 찍고 나머지는 baseline 을 복사한다 (#42)
+          onlyChanged: true
+          # preview.tsx 가 new URL 로 싣는 글꼴은 Vite 의존성 그래프(preview-stats.json)에 없다. 바뀌면 전부 다시 찍는다
+          externals: assets/fonts/**
