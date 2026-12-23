@@ -21,6 +21,7 @@ export const GALLERY_PAGES = [
   { slug: "menu", title: "Menu" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
+  { slug: "segmented", title: "Segmented" },
   { slug: "spinner", title: "Spinner" },
   { slug: "switch", title: "Switch" },
 ] as const;
