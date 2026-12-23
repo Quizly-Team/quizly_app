@@ -54,7 +54,7 @@ const spring = (dampingRatio: number, stiffness: number) => ({
 });
 
 // Compose Material3 BottomSheet.kt 의 움직임 (MotionScheme.standard, StandardMotionTokens. docs/ai/plan/21.md)
-const MOTION = {
+export const MOTION = {
   // 올라옴과 놓아서 돌아감: defaultSpatialSpec spring(0.9, 700)
   open: spring(0.9, 700),
   // 내려감: fastEffectsSpec spring(1, 3800)
