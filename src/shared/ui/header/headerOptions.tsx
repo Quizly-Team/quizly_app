@@ -1,0 +1,74 @@
+import type { NativeStackHeaderProps, NativeStackNavigationOptions } from "expo-router";
+import { useMemo } from "react";
+import { Platform, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { themed } from "../../theme/themed";
+import type { GlassItems } from "../glass/GlassGroup";
+import { Header, HeaderButtons, type HeaderProps } from "./Header";
+
+// 피그마 쓰는 규칙: Safe Area 바로 아래에 두고, Safe Area 가 없는 화면 (휴대폰 가로) 은 12 띄운다
+const NO_INSET_GAP = SPACING["12"];
+const TITLE_FONT = TYPOGRAPHY["text-1md"].semibold;
+
+type AndroidHeaderProps = Pick<NativeStackHeaderProps, "back" | "navigation"> & {
+  header: HeaderProps;
+};
+
+// Android 머리줄. 뒤로 갈 곳이 있고 왼쪽 버튼을 따로 안 주면 피그마 Android 예시대로 arrow-left 를 놓는다
+function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
+  const t = useStyles();
+  const insets = useSafeAreaInsets();
+  const top = Math.max(insets.top, NO_INSET_GAP);
+  const inset = useMemo(() => [t.inset, { paddingTop: top }], [t.inset, top]);
+  const backItems: GlassItems | undefined = back
+    ? [{ icon: "arrow-left", accessibilityLabel: "뒤로", onPress: () => navigation.goBack() }]
+    : undefined;
+  return (
+    <View style={inset}>
+      <Header {...header} left={header.left ?? backItems} />
+    </View>
+  );
+}
+
+// 화면이 쓰는 머리줄 옵션. 화면 파일에서 <Stack.Screen options={headerOptions({ title, left, right })} /> 로 쓴다.
+// iOS 는 native Stack 이 그린다. 시스템이 유리 판과 뒤로 버튼, 스크롤 흐림을 그리고 iPhone Duo 같은 곳에서 버튼을 옮긴다.
+// Android 는 피그마 모양을 Header 로 그린다 (피그마 Glass 와 Header 쓰는 규칙, docs/ai/plan/85.md)
+export function headerOptions(header: HeaderProps): NativeStackNavigationOptions {
+  if (Platform.OS !== "ios") {
+    return {
+      headerShown: true,
+      header: ({ back, navigation }) => (
+        <AndroidHeader back={back} navigation={navigation} header={header} />
+      ),
+    };
+  }
+  const { title, titleAlign = "center", left, right } = header;
+  return {
+    headerShown: true,
+    title: title ?? "",
+    // iOS 는 작은 제목을 늘 가운데에 둔다. 탭 첫 화면의 왼쪽 제목은 iOS 의 큰 제목이고, 스크롤하면 시스템이 가운데 작은 제목으로 접는다
+    headerLargeTitle: titleAlign === "leading",
+    headerTitleStyle: {
+      fontFamily: TITLE_FONT.fontFamily,
+      fontSize: TITLE_FONT.fontSize,
+      fontWeight: TITLE_FONT.fontWeight,
+    },
+    headerLargeTitleStyle: { fontFamily: TITLE_FONT.fontFamily },
+    headerShadowVisible: false,
+    headerLargeTitleShadowVisible: false,
+    // 피그마 Scroll Edge 는 soft 하나다
+    scrollEdgeEffects: { top: "soft" },
+    // 없으면 시스템 뒤로 버튼이 남는다. 키를 늘 두어 옵션을 바꿀 때 이전 버튼이 남지 않는다
+    headerLeft: left ? () => <HeaderButtons items={left} /> : undefined,
+    headerRight: right ? () => <HeaderButtons items={right} /> : undefined,
+  };
+}
+
+const useStyles = themed((c) =>
+  StyleSheet.create({
+    // 상태 막대 자리도 바탕색으로 덮는다. 위로 올라간 내용이 비치지 않는다
+    inset: { backgroundColor: c.background.normal },
+  }),
+);

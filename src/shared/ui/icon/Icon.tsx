@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Animated } from "react-native";
 
 // 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
@@ -23,6 +24,7 @@ import { themed } from "../../theme/themed";
 
 // 지금 컴포넌트가 쓰는 것만 등록한다. 키는 피그마 Icon/<name> 의 <name> 이고 lucide 이름과 같다
 export const ICONS = {
+  "arrow-left": ArrowLeft,
   check: Check,
   "chevron-down": ChevronDown,
   "chevron-left": ChevronLeft,
