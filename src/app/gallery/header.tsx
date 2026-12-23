@@ -8,6 +8,7 @@ import { themed } from "../../shared/theme/themed";
 import { Button } from "../../shared/ui/button/Button";
 import type { GlassItems } from "../../shared/ui/glass/GlassGroup";
 import { Header } from "../../shared/ui/header/Header";
+import type { HeaderItems } from "../../shared/ui/header/headerItems";
 import { headerOptions } from "../../shared/ui/header/headerOptions";
 
 const RIGHTS = ["panel", "search", "done", "none"] as const;
@@ -25,7 +26,7 @@ export default function HeaderGallery() {
   const [presses, setPresses] = useState(0);
   const count = () => setPresses(presses + 1);
 
-  const panel: GlassItems = [
+  const panel: HeaderItems = [
     {
       icon: "panel-right",
       accessibilityLabel: "해설 패널",
@@ -33,7 +34,7 @@ export default function HeaderGallery() {
       onPress: () => setIsPanelOpen(!isPanelOpen),
     },
   ];
-  const rights: Record<Right, GlassItems | undefined> = {
+  const rights: Record<Right, HeaderItems | undefined> = {
     panel,
     search: [
       { icon: "search", accessibilityLabel: "검색", onPress: count },
@@ -42,7 +43,7 @@ export default function HeaderGallery() {
     done: [{ label: "완료", onPress: count }],
     none: undefined,
   };
-  const close: GlassItems = [{ icon: "x", accessibilityLabel: "닫기", onPress: count }];
+  const close: HeaderItems = [{ icon: "x", accessibilityLabel: "닫기", onPress: count }];
   const back: GlassItems = [{ icon: "chevron-left", accessibilityLabel: "뒤로", onPress: count }];
 
   return (
