@@ -19,6 +19,7 @@ export const GALLERY_PAGES = [
   { slug: "divider", title: "Divider" },
   { slug: "feedback", title: "Feedback" },
   { slug: "glass", title: "Glass" },
+  { slug: "header", title: "Header" },
   { slug: "icon", title: "Icon" },
   { slug: "input", title: "Input" },
   { slug: "menu", title: "Menu" },

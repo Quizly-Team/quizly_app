@@ -1,10 +1,10 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text } from "react-native";
 
 import { SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { touchSlop } from "../../layout/touchSlop";
-import { useReduceMotion } from "../../lib/useReduceMotion";
+import { useFade } from "../../lib/useFade";
 import { useReduceTransparency } from "../../lib/useReduceTransparency";
 import { themed } from "../../theme/themed";
 import { Icon, type IconName } from "../icon/Icon";
@@ -82,32 +82,17 @@ const useTones = themed((c) => {
   };
 });
 
-// 면이 보이는 정도. 처음 렌더는 그 값에서 시작해 움직이지 않는다. 동작 줄이기면 0ms 로 바로 바꾼다 (Switch 와 같다)
-function useFaceOpacity(isOn: boolean): Animated.Value {
-  const target = isOn ? 1 : 0;
-  const [opacity] = useState(() => new Animated.Value(target));
-  const reduceMotion = useReduceMotion();
-  useEffect(() => {
-    Animated.timing(opacity, {
-      toValue: target,
-      duration: reduceMotion ? 0 : FACE_MOTION[target ? "in" : "out"],
-      easing: FACE_MOTION.easing,
-      useNativeDriver: true,
-    }).start();
-  }, [target, reduceMotion, opacity]);
-  return opacity;
-}
-
 interface GlassItemViewProps {
   item: GlassItemProps;
   // 유리는 isInteractive 가 누름을 그려 회색 면을 깔지 않는다
   showPressed: boolean;
 }
 
-function GlassItem({ item, showPressed }: GlassItemViewProps) {
+// 판 없이 항목만 그릴 때도 쓴다 (iOS 26 헤더는 시스템이 판을 그린다, src/shared/ui/header/Header.tsx)
+export function GlassItem({ item, showPressed }: GlassItemViewProps) {
   const t = useTones();
   const [isPressed, setIsPressed] = useState(false);
-  const opacity = useFaceOpacity((showPressed && isPressed) || item.selected === true);
+  const opacity = useFade((showPressed && isPressed) || item.selected === true, FACE_MOTION);
   const fade = useMemo(() => ({ opacity }), [opacity]);
   return (
     <Pressable
