@@ -1,5 +1,5 @@
 import { type ComponentRef, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { SPACING, TYPOGRAPHY } from "../../shared/constants/theme";
 import { themed } from "../../shared/theme/themed";
@@ -31,7 +31,12 @@ export default function MenuGallery() {
   };
 
   return (
-    <View style={[s.screen, styles.body]}>
+    // iOS 26 머리줄이 투명해 그 높이만큼 내린다. flexGrow 로 "아래 끝" 을 화면 아래에 둔다
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={styles.body}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Text style={s.note}>고른 항목: {picked}</Text>
       <View style={styles.row}>
         <View ref={iconsRef} collapsable={false}>
@@ -60,12 +65,12 @@ export default function MenuGallery() {
         <MenuItem icon="pencil" label="수정" onPress={pick("수정")} />
         <MenuItem icon="trash-2" label="삭제" tone="negative" onPress={pick("삭제")} />
       </Menu>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { padding: SPACING["16"], gap: SPACING["16"] },
+  body: { flexGrow: 1, padding: SPACING["16"], gap: SPACING["16"] },
   row: { flexDirection: "row", justifyContent: "space-between" },
   bottom: { marginTop: "auto", alignSelf: "flex-end" },
 });
