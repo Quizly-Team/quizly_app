@@ -3,19 +3,24 @@ import {
   Animated,
   BackHandler,
   type LayoutChangeEvent,
-  PanResponder,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import {
+  GestureDetector,
+  type PanGestureConfig,
+  ScrollView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 import { type BottomSheetAction, MOTION } from "../bottom-sheet/BottomSheet";
+import { useSheetScroll } from "../bottom-sheet/useSheetScroll";
 import { Button } from "../button/Button";
 import { Icon } from "../icon/Icon";
 import { type SheetStop, releaseStop, sheetStops } from "./sheetStops";
@@ -91,15 +96,16 @@ function useQuizSheet(
   }, [ready, target, dragging, reduceMotion, placed, height]);
   const live = dragging || (placed && !reduceMotion) ? height : still;
 
-  // PanResponder 는 한 번 만들고 바뀌는 값은 여기서 읽는다. 끄는 도중에 새로 만들면 끌기가 끊긴다
-  const latest = useRef({ stops, stop, expanded, onExpandedChange, handle });
+  // pan 콜백은 한 번 만들고 바뀌는 값은 여기서 읽는다
+  const latest = useRef({ stops, stop, expanded, onExpandedChange });
   useEffect(() => {
-    latest.current = { stops, stop, expanded, onExpandedChange, handle };
+    latest.current = { stops, stop, expanded, onExpandedChange };
   });
-  // 스크롤되는 해설 위에서 시작한 끌기는 스크롤에 맡긴다 (Bottom Sheet 와 같다)
-  const touch = useRef({ inScroll: false, viewport: 0, content: 0 });
+  const scroll = useSheetScroll();
+  // 시트가 끌기를 가져간 때의 translationY. null 이면 아직 해설 스크롤 몫이다
+  const taken = useRef<number | null>(null);
   const start = useRef(0);
-  const [pan] = useState(() => {
+  const [panConfig] = useState<PanGestureConfig>(() => {
     const settle = (to: SheetStop) => {
       setDragging(false);
       setStop(to);
@@ -111,28 +117,41 @@ function useQuizSheet(
       const s = latest.current.stops;
       return s ? clamp(start.current - dy, s.collapsed, s.full) : 0;
     };
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => {
-        if (!latest.current.handle || !latest.current.stops) return false;
-        const t = touch.current;
-        if (t.inScroll && t.content > t.viewport) return false;
-        return Math.abs(g.dy) > DRAG_SLOP && Math.abs(g.dy) > Math.abs(g.dx);
+    return {
+      // 콜백이 RN Animated 값을 JS 에서 옮긴다
+      disableReanimated: true,
+      activeOffsetY: [-DRAG_SLOP, DRAG_SLOP],
+      onUpdate: (e) => {
+        const { stops: s, stop: at } = latest.current;
+        if (!s) return;
+        if (taken.current === null) {
+          // 최대가 아니면 올리는 끌기는 해설 스크롤보다 시트 펼침이 먼저다
+          if (!scroll.takes(e.changeY, s[at] < s.full)) return;
+          taken.current = e.translationY;
+          scroll.lock(true);
+          height.stopAnimation((value) => {
+            start.current = value;
+          });
+          setDragging(true);
+        }
+        height.setValue(heightAt(e.translationY - taken.current));
       },
-      onPanResponderGrant: () => {
-        height.stopAnimation((value) => {
-          start.current = value;
-        });
-        setDragging(true);
-      },
-      onPanResponderMove: (_, g) => height.setValue(heightAt(g.dy)),
-      onPanResponderRelease: (_, g) => {
+      onDeactivate: (e) => {
         const { stops: s, stop: from } = latest.current;
-        // PanResponder 의 vy 는 ms 당이고 아래가 + 다. releaseStop 은 초당이고 위가 + 다
-        if (s) settle(releaseStop(s, from, heightAt(g.dy), -g.vy * 1000));
+        if (taken.current === null || !s) return;
+        // RNGH 의 속도는 초당이고 아래가 + 다. releaseStop 은 위가 + 다
+        if (e.canceled) settle(from);
+        else settle(releaseStop(s, from, heightAt(e.translationY - taken.current), -e.velocityY));
       },
-      onPanResponderTerminate: () => settle(latest.current.stop),
-    }).panHandlers;
+      onFinalize: () => {
+        taken.current = null;
+        scroll.lock(false);
+      },
+    };
   });
+  const pan = usePanGesture(
+    useMemo(() => ({ ...panConfig, enabled: handle && ready }), [panConfig, handle, ready]),
+  );
 
   // Android 뒤로가기는 펼친 시트를 먼저 접는다
   useEffect(() => {
@@ -163,26 +182,11 @@ function useQuizSheet(
         setStage({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height }),
     },
     measure: { onLayout: (e: LayoutChangeEvent) => setCollapsed(e.nativeEvent.layout.height) },
-    sheet: {
-      ...pan,
-      onTouchStartCapture: () => {
-        touch.current.inScroll = false;
-      },
-    },
-    scroll: {
-      onTouchStart: () => {
-        touch.current.inScroll = true;
-      },
-      onLayout: (e: LayoutChangeEvent) => {
-        touch.current.viewport = e.nativeEvent.layout.height;
-      },
-      onContentSizeChange: (_: number, h: number) => {
-        touch.current.content = h;
-      },
-    },
+    sheet: scroll.sheet,
+    scroll: { ...scroll.scroll, simultaneousWith: pan },
   };
   const landscape = stage !== null && stage.width > stage.height;
-  return { stops, stop, open, live, fade, landscape, handlers };
+  return { stops, stop, open, live, fade, landscape, pan, handlers };
 }
 
 const useTones = themed((c) => ({
@@ -247,7 +251,7 @@ export function QuizSheet({
 }: QuizSheetProps) {
   const t = useTones();
   const insets = useSafeAreaInsets();
-  const { stops, stop, open, live, fade, landscape, handlers } = useQuizSheet(
+  const { stops, stop, open, live, fade, landscape, pan, handlers } = useQuizSheet(
     expanded,
     onExpandedChange,
     handle,
@@ -343,30 +347,27 @@ export function QuizSheet({
         {collapsedBlock}
       </View>
       {moving && (
-        <Animated.View
-          {...handlers.sheet}
-          style={[styles.sheet, t.sheet, frame.sheet, styles.docked, moving.sheet]}
-        >
-          {grabber}
-          {/* 높이가 바뀌는 동안 접힘 내용은 바닥에 붙어 버튼이 제자리에 있다 */}
-          <Animated.View style={[styles.body, { opacity: fade }]}>
-            {open ? (
-              <View style={styles.expanded}>
-                <ScrollView
-                  {...handlers.scroll}
-                  style={styles.scroll}
-                  // 내용이 짧으면 iOS 스크롤이 끌기를 가져가지 않는다
-                  alwaysBounceVertical={false}
-                >
-                  {children}
-                </ScrollView>
-                <Actions actions={actions} size={landscape ? "large" : "xlarge"} fill />
-              </View>
-            ) : (
-              collapsedBlock
-            )}
+        <GestureDetector gesture={pan}>
+          <Animated.View
+            {...handlers.sheet}
+            style={[styles.sheet, t.sheet, frame.sheet, styles.docked, moving.sheet]}
+          >
+            {grabber}
+            {/* 높이가 바뀌는 동안 접힘 내용은 바닥에 붙어 버튼이 제자리에 있다 */}
+            <Animated.View style={[styles.body, { opacity: fade }]}>
+              {open ? (
+                <View style={styles.expanded}>
+                  <ScrollView {...handlers.scroll} style={styles.scroll}>
+                    {children}
+                  </ScrollView>
+                  <Actions actions={actions} size={landscape ? "large" : "xlarge"} fill />
+                </View>
+              ) : (
+                collapsedBlock
+              )}
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
+        </GestureDetector>
       )}
     </View>
   );

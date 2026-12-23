@@ -9,9 +9,9 @@ import { type QuizResult, QuizSheet } from "../../shared/ui/quiz-sheet/QuizSheet
 // 피그마 예시 셋: 일반 퀴즈, 실전 모의고사 (결과 끔, 내용 켬), 온보딩 체험 (손잡이 끔)
 type Mode = "quiz" | "exam" | "onboarding";
 
-// 시트의 result 와 같은 결과의 해설. 해설을 길게 두어 최대 높이에서 스크롤을 본다
+// 시트의 result 와 같은 결과의 해설. 태블릿의 최대 높이에서도 넘치게 길게 두어 해설 스크롤과 시트 끌기가 겹치지 않는지 본다
 const LONG_BODY = Array.from(
-  { length: 4 },
+  { length: 40 },
   () => "이 보기가 왜 맞고 틀린지 설명하는 해설 내용입니다.",
 ).join(" ");
 const ANSWER = { marker: "4", title: "4번 보기 내용", body: LONG_BODY };

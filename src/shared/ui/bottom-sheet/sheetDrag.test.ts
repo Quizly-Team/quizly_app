@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SHEET_DRAG, shouldCloseSheet } from "./sheetDrag";
+import { SHEET_DRAG, sheetTakesDrag, shouldCloseSheet } from "./sheetDrag";
 
 const HEIGHT = 400;
 const SLOW = SHEET_DRAG.velocityThreshold - 1;
@@ -27,5 +27,24 @@ describe("shouldCloseSheet", () => {
   it("느리게 올리며 놓으면 닫힌 자리에서 56 안쪽일 때만 닫힌다", () => {
     expect(shouldCloseSheet(HEIGHT - SHEET_DRAG.positionalThreshold, -SLOW, HEIGHT)).toBe(false);
     expect(shouldCloseSheet(HEIGHT - SHEET_DRAG.positionalThreshold + 1, -SLOW, HEIGHT)).toBe(true);
+  });
+});
+
+describe("sheetTakesDrag", () => {
+  const scrolled = { inScroll: true, atTop: false, canGrow: false };
+
+  it("목록 밖에서 시작한 끌기는 방향과 상관없이 시트가 가져간다", () => {
+    expect(sheetTakesDrag({ ...scrolled, inScroll: false, dy: 1 })).toBe(true);
+    expect(sheetTakesDrag({ ...scrolled, inScroll: false, dy: -1 })).toBe(true);
+  });
+
+  it("목록이 맨 위일 때 내리는 끌기만 시트가 가져간다", () => {
+    expect(sheetTakesDrag({ ...scrolled, dy: 1 })).toBe(false);
+    expect(sheetTakesDrag({ ...scrolled, atTop: true, dy: 1 })).toBe(true);
+  });
+
+  it("올리는 끌기는 시트가 더 펼 자리가 있을 때만 시트가 가져간다", () => {
+    expect(sheetTakesDrag({ ...scrolled, atTop: true, dy: -1 })).toBe(false);
+    expect(sheetTakesDrag({ ...scrolled, canGrow: true, dy: -1 })).toBe(true);
   });
 });
