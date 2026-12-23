@@ -17,6 +17,7 @@ export const GALLERY_PAGES = [
   { slug: "chip", title: "Chip" },
   { slug: "divider", title: "Divider" },
   { slug: "feedback", title: "Feedback" },
+  { slug: "glass", title: "Glass" },
   { slug: "icon", title: "Icon" },
   { slug: "menu", title: "Menu" },
   { slug: "radio", title: "Radio" },
