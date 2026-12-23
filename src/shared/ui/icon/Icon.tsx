@@ -4,17 +4,22 @@ import type { Animated } from "react-native";
 // 루트 "lucide-react-native" 에서 가져오지 않는다. 아이콘 전부가 번들에 실린다 (.oxlintrc.json)
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import CircleX from "lucide-react-native/icons/circle-x";
+import Copy from "lucide-react-native/icons/copy";
 import Info from "lucide-react-native/icons/info";
 import Lightbulb from "lucide-react-native/icons/lightbulb";
 import Menu from "lucide-react-native/icons/menu";
 import Minus from "lucide-react-native/icons/minus";
 import PanelRight from "lucide-react-native/icons/panel-right";
+import Pencil from "lucide-react-native/icons/pencil";
 import Search from "lucide-react-native/icons/search";
+// 피그마 Icon/trash-2 는 lucide 1.x 에서 trash 로 이름이 바뀌었다 (선 두 줄 있는 휴지통)
+import Trash2 from "lucide-react-native/icons/trash";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import X from "lucide-react-native/icons/x";
 
@@ -24,17 +29,21 @@ import { themed } from "../../theme/themed";
 export const ICONS = {
   check: Check,
   "chevron-down": ChevronDown,
+  "chevron-left": ChevronLeft,
   "chevron-right": ChevronRight,
   "chevron-up": ChevronUp,
   "circle-alert": CircleAlert,
   "circle-check": CircleCheck,
   "circle-x": CircleX,
+  copy: Copy,
   info: Info,
   lightbulb: Lightbulb,
   menu: Menu,
   minus: Minus,
   "panel-right": PanelRight,
+  pencil: Pencil,
   search: Search,
+  "trash-2": Trash2,
   "triangle-alert": TriangleAlert,
   x: X,
 } as const;
