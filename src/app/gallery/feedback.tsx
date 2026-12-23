@@ -7,6 +7,7 @@ import { themed } from "../../shared/theme/themed";
 import { Button } from "../../shared/ui/button/Button";
 import { Dialog, type DialogLayout, type DialogType } from "../../shared/ui/feedback/Dialog";
 import { Toast, type ToastType } from "../../shared/ui/feedback/Toast";
+import { Textfield } from "../../shared/ui/input/Textfield";
 
 const TOASTS: { type: ToastType; message: string; withAction?: boolean }[] = [
   { type: "normal", message: "알림 메시지" },
@@ -19,11 +20,20 @@ const TOASTS: { type: ToastType; message: string; withAction?: boolean }[] = [
 const DIALOG_TYPES: DialogType[] = ["confirm", "alert", "destructive"];
 const LAYOUTS: DialogLayout[] = ["horizontal", "vertical"];
 
+// Content 슬롯 예시. 입력 칸은 키보드에 안 가리는지, 긴 글은 제목과 버튼을 남기고 스크롤되는지 본다
+type DialogContent = "none" | "textfield" | "long";
+const LONG_TEXT = Array.from(
+  { length: 12 },
+  (_, i) =>
+    `${i + 1}. 약관 문단입니다. 판보다 길면 제목과 버튼은 그대로 두고 이 부분만 스크롤돼요.`,
+).join("\n\n");
+
 interface DialogState {
   visible: boolean;
   type: DialogType;
   layout: DialogLayout;
   closeButton: boolean;
+  content: DialogContent;
 }
 
 const useText = themed((c) =>
@@ -39,7 +49,9 @@ export default function FeedbackGallery() {
     type: "confirm",
     layout: "horizontal",
     closeButton: false,
+    content: "none",
   });
+  const [topic, setTopic] = useState("");
   const [log, setLog] = useState("아직 누르지 않았어요");
 
   const closeDialog = (result: string) => {
@@ -47,6 +59,19 @@ export default function FeedbackGallery() {
     setDialog({ ...dialog, visible: false });
   };
   const isDestructive = dialog.type === "destructive";
+  // children 에 false 를 넘기면 빈 내용 자리가 생겨서 없을 때는 undefined 다
+  const content = {
+    none: undefined,
+    textfield: (
+      <Textfield
+        label="주제 이름"
+        placeholder="예) 세포 분열"
+        value={topic}
+        onChangeText={setTopic}
+      />
+    ),
+    long: <Text style={text.log}>{LONG_TEXT}</Text>,
+  }[dialog.content];
 
   return (
     <View style={styles.screen}>
@@ -66,17 +91,51 @@ export default function FeedbackGallery() {
               <Button
                 key={layout}
                 label={layout}
-                onPress={() => setDialog({ visible: true, type, layout, closeButton: false })}
+                onPress={() =>
+                  setDialog({ visible: true, type, layout, closeButton: false, content: "none" })
+                }
               />
             ))}
             <Button
               label="닫기(X) 포함"
               onPress={() =>
-                setDialog({ visible: true, type, layout: "horizontal", closeButton: true })
+                setDialog({
+                  visible: true,
+                  type,
+                  layout: "horizontal",
+                  closeButton: true,
+                  content: "none",
+                })
               }
             />
           </GallerySection>
         ))}
+        <GallerySection title="Dialog 내용">
+          <Button
+            label="입력 칸"
+            onPress={() =>
+              setDialog({
+                visible: true,
+                type: "confirm",
+                layout: "horizontal",
+                closeButton: false,
+                content: "textfield",
+              })
+            }
+          />
+          <Button
+            label="긴 내용"
+            onPress={() =>
+              setDialog({
+                visible: true,
+                type: "confirm",
+                layout: "vertical",
+                closeButton: true,
+                content: "long",
+              })
+            }
+          />
+        </GallerySection>
         <GallerySection title="마지막 결과">
           <Text style={text.log}>{log}</Text>
         </GallerySection>
@@ -102,7 +161,9 @@ export default function FeedbackGallery() {
         confirmLabel={isDestructive ? "삭제" : "확인"}
         onConfirm={() => closeDialog(`Dialog ${dialog.type} 확인`)}
         onClose={() => closeDialog(`Dialog ${dialog.type} 닫힘`)}
-      />
+      >
+        {content}
+      </Dialog>
     </View>
   );
 }

@@ -24,7 +24,12 @@ export default function SegmentedGallery() {
   const [filter, setFilter] = useState<Filter>("all");
   const [mediumPeriod, setMediumPeriod] = useState<Period>("week");
   return (
-    <ScrollView style={t.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={t.screen}
+      contentContainerStyle={styles.content}
+      // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다 (#92)
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <View style={styles.header}>
         <Text style={[TYPOGRAPHY["text-1lg"].bold, t.title, styles.grow]}>학습 기록</Text>
         <Segmented
