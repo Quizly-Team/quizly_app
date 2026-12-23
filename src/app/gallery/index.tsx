@@ -16,6 +16,7 @@ export const GALLERY_PAGES = [
   { slug: "checkbox", title: "Checkbox" },
   { slug: "divider", title: "Divider" },
   { slug: "icon", title: "Icon" },
+  { slug: "layout", title: "Layout" },
   { slug: "radio", title: "Radio" },
   { slug: "section", title: "Section" },
   { slug: "switch", title: "Switch" },
