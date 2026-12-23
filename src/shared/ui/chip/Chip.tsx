@@ -71,7 +71,12 @@ const chipSize = (
   return {
     icon,
     hitSlop: { top: slop, bottom: slop },
-    ...StyleSheet.create({ box: { minHeight, paddingHorizontal }, label }),
+    ...StyleSheet.create({
+      box: { minHeight, paddingHorizontal },
+      // 덮는 겹 글자는 아래 겹 너비에서 패딩을 뺀 float 폭을 AT_MOST 로 받고, Android TextLayoutManager 가 그 폭을 floor 해 1px 모자라면 말줄임이 붙는다 (#93). 가운데 정렬이라 1px 여유는 보이지 않는다
+      cover: { paddingHorizontal: paddingHorizontal - StyleSheet.hairlineWidth },
+      label,
+    }),
   };
 };
 
@@ -146,7 +151,9 @@ export function Chip({
             >
               <Face {...face} layer="off" tone={tone} />
             </View>
-            <Animated.View style={[styles.box, styles.cover, sized.box, t.on.box[tone], cover]}>
+            <Animated.View
+              style={[styles.box, styles.cover, sized.box, sized.cover, t.on.box[tone], cover]}
+            >
               <Face {...face} layer="on" tone={tone} />
             </Animated.View>
           </>
