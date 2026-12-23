@@ -1,9 +1,9 @@
 import type { NativeStackHeaderProps, NativeStackNavigationOptions } from "expo-router";
 import { useMemo } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { DynamicColorIOS, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { COLOR_SCHEMES, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { themed } from "../../theme/themed";
 import type { GlassItems } from "../glass/GlassGroup";
 import { Header, type HeaderProps } from "./Header";
@@ -48,6 +48,11 @@ export function headerOptions(
     };
   }
   const { title, titleAlign = "center", left, right } = header;
+  // 옵션은 훅 밖이라 themed 를 못 부른다. 같은 토큰 두 값을 UIKit 이 모드 (useColorScheme 이 읽는 trait) 에 맞춰 고른다. Android Glass 와 같은 gray/normal
+  const barColor = DynamicColorIOS({
+    light: COLOR_SCHEMES.light.gray.normal,
+    dark: COLOR_SCHEMES.dark.gray.normal,
+  });
   return {
     headerShown: true,
     title: title ?? "",
@@ -64,8 +69,8 @@ export function headerOptions(
     // 피그마 Scroll Edge 는 soft 하나다
     scrollEdgeEffects: { top: "soft" },
     // 없으면 시스템 뒤로 버튼이 남는다. 키를 늘 두어 옵션을 바꿀 때 이전 버튼이 남지 않는다
-    unstable_headerLeftItems: left ? () => toBarItems(left) : undefined,
-    unstable_headerRightItems: right ? () => toBarItems(right) : undefined,
+    unstable_headerLeftItems: left ? () => toBarItems(left, barColor) : undefined,
+    unstable_headerRightItems: right ? () => toBarItems(right, barColor) : undefined,
   };
 }
 
