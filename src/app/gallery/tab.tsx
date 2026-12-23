@@ -13,7 +13,12 @@ export default function TabGallery() {
   const [hug, setHug] = useState("all");
   const [icon, setIcon] = useState("solved");
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={s.content}
+      // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다 (#92)
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Text style={s.caption}>Large, Fill, 알림 점</Text>
       <TabBar
         value={large}

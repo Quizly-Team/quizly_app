@@ -29,7 +29,12 @@ export default function ChipGallery() {
   const toggleType = (type: string) =>
     setTypes((prev) => (prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]));
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      // iOS 26 머리줄은 투명해서 그 높이만큼 내용을 내려야 한다 (#92)
+      contentInsetAdjustmentBehavior="automatic"
+    >
       {SIZES.map((size) => (
         <View key={size} style={styles.section}>
           <Text style={styles.title}>{`${size} 여러 개 고르기`}</Text>

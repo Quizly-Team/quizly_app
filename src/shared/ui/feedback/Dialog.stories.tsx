@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { SPACING } from "../../constants/theme";
+import { SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { themed } from "../../theme/themed";
 import { Button } from "../button/Button";
+import { Textfield } from "../input/Textfield";
 import { Dialog, type DialogLayout, type DialogType } from "./Dialog";
 
 // 피그마 Dialog 문서 프레임 (128:826) 의 소개, 종류, 배치, 속성, 사용과 세트 (128:819) 설명을 옮겼다. 가운뎃점은 원문 그대로다 (사람 결정, docs/ai/plan/36.md Q4)
@@ -45,6 +49,17 @@ const styles = StyleSheet.create({
   canvas: { padding: SPACING["16"], alignItems: "flex-start" },
 });
 
+const useText = themed((c) =>
+  StyleSheet.create({ body: { ...TYPOGRAPHY["text-1rg"].regular, color: c.gray.alternative } }),
+);
+
+// Content 슬롯 예시. 긴 글은 판 안에서 스크롤되고 제목과 버튼은 남는다
+type DialogContent = "none" | "textfield" | "long";
+const LONG_TEXT = Array.from(
+  { length: 12 },
+  (_, i) => `${i + 1}. 약관 문단입니다. 판보다 길면 이 부분만 스크롤돼요.`,
+).join("\n\n");
+
 // 피그마 속성을 그대로 Controls 로 둔다. Alert 에는 취소 글자가 없어 컴포넌트에 넘길 때 고른다
 interface DialogArgs {
   visible: boolean;
@@ -55,6 +70,7 @@ interface DialogArgs {
   closeButton: boolean;
   confirmLabel: string;
   cancelLabel: string;
+  content: DialogContent;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -72,6 +88,13 @@ const meta = {
     // 들어오는 220ms 가 끝난 뒤에 찍는다
     chromatic: { delay: 500 },
   },
+  decorators: [
+    (Story) => (
+      <SafeAreaProvider>
+        <Story />
+      </SafeAreaProvider>
+    ),
+  ],
   // 피그마 기본 variant (Type=Confirm, Layout=Horizontal) 와 속성 기본 글자. 설명을 비우면 설명 없는 형태다
   args: {
     visible: true,
@@ -82,15 +105,27 @@ const meta = {
     closeButton: false,
     confirmLabel: "확인",
     cancelLabel: "취소",
+    content: "none",
     onConfirm: fn(),
     onClose: fn(),
   },
   argTypes: {
     type: { control: "inline-radio", options: ["confirm", "alert", "destructive"] },
     layout: { control: "inline-radio", options: ["horizontal", "vertical"] },
+    content: { control: "inline-radio", options: ["none", "textfield", "long"] },
   },
-  render: function Render({ type, cancelLabel, description, onConfirm, onClose, ...args }) {
+  render: function Render({
+    type,
+    cancelLabel,
+    description,
+    content,
+    onConfirm,
+    onClose,
+    ...args
+  }) {
     const [, updateArgs] = useArgs<DialogArgs>();
+    const text = useText();
+    const [topic, setTopic] = useState("");
     const hide = (call: () => void) => () => {
       call();
       updateArgs({ visible: false });
@@ -105,7 +140,22 @@ const meta = {
           description={description || undefined}
           onConfirm={hide(onConfirm)}
           onClose={hide(onClose)}
-        />
+        >
+          {
+            {
+              none: undefined,
+              textfield: (
+                <Textfield
+                  label="주제 이름"
+                  placeholder="예) 세포 분열"
+                  value={topic}
+                  onChangeText={setTopic}
+                />
+              ),
+              long: <Text style={text.body}>{LONG_TEXT}</Text>,
+            }[content]
+          }
+        </Dialog>
       </View>
     );
   },
