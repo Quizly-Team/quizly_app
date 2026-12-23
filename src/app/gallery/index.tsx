@@ -28,6 +28,7 @@ export const GALLERY_PAGES = [
   { slug: "spinner", title: "Spinner" },
   { slug: "switch", title: "Switch" },
   { slug: "tab", title: "Tab" },
+  { slug: "tooltip", title: "Tooltip" },
 ] as const;
 
 export default function GalleryIndex() {
