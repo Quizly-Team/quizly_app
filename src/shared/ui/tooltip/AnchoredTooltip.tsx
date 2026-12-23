@@ -9,8 +9,8 @@ import {
   type Rect,
   type Size,
   type TooltipAlign,
-  type TooltipPlacement,
-} from "./placement";
+  type Side,
+} from "../../lib/placement";
 import { Tooltip } from "./Tooltip";
 
 export interface AnchoredTooltipProps {
@@ -20,7 +20,7 @@ export interface AnchoredTooltipProps {
   // 바깥 누름, Android 뒤로 가기, 닫기 버튼에서 부른다. isOpen 을 끄는 것은 쓰는 쪽이다
   onClose: () => void;
   label: string;
-  placement?: TooltipPlacement;
+  placement?: Side;
   align?: TooltipAlign;
   // 피그마 Close. 저절로 사라지지 않고 읽고 닫아야 하는 안내에 켠다
   hasCloseButton?: boolean;

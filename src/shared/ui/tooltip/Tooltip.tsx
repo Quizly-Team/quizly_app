@@ -5,12 +5,12 @@ import { OPACITY, RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { touchSlop } from "../../layout/touchSlop";
 import { themed } from "../../theme/themed";
 import { Icon } from "../icon/Icon";
-import { ARROW, type TooltipAlign, type TooltipPlacement } from "./placement";
+import { ARROW, type Side, type TooltipAlign } from "../../lib/placement";
 
 export interface TooltipProps {
   label: string;
   // 대상 기준으로 말풍선이 뜨는 쪽. 화살표는 대상 쪽에 붙는다
-  placement?: TooltipPlacement;
+  placement?: Side;
   // 화살표 자리. 숫자면 화살표 가운데가 말풍선 시작 끝 (위 아래에 뜨면 왼쪽, 옆에 뜨면 위) 에서 떨어진 거리다. AnchoredTooltip 이 대상에 맞춰 준다
   align?: TooltipAlign | number;
   // 주면 닫기 버튼이 붙는다 (피그마 Close)
@@ -50,7 +50,7 @@ const useTones = themed((c) => ({
   }),
 }));
 
-function arrowStyle(placement: TooltipPlacement, align: TooltipAlign | number) {
+function arrowStyle(placement: Side, align: TooltipAlign | number) {
   const vertical = placement === "top" || placement === "bottom";
   if (typeof align === "number") {
     const offset = align - ARROW.base / 2;
