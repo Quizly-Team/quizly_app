@@ -14,3 +14,16 @@ export function shouldCloseSheet(dy: number, vy: number, height: number): boolea
     ? dy >= SHEET_DRAG.positionalThreshold
     : height - dy < SHEET_DRAG.positionalThreshold;
 }
+
+// 끌기가 시트 몫인지 정한다. dy 는 이번 움직임 (아래가 +), canGrow 는 시트가 더 펼 자리가 있는지다.
+// 목록 밖 (손잡이, 머리, 버튼) 에서 시작했으면 늘 시트다. 목록 위에서는 맨 위에서 내릴 때와 더 펼 수 있을 때 올릴 때만 시트이고 나머지는 스크롤이다.
+// Material BottomSheetBehavior 의 onNestedPreScroll, onNestedScroll 과 iOS sheet 의 규칙이다
+export function sheetTakesDrag(drag: {
+  inScroll: boolean;
+  atTop: boolean;
+  canGrow: boolean;
+  dy: number;
+}): boolean {
+  if (!drag.inScroll) return true;
+  return drag.dy > 0 ? drag.atTop : drag.canGrow;
+}

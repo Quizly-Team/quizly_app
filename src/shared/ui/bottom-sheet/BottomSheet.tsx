@@ -3,14 +3,19 @@ import {
   Animated,
   type LayoutChangeEvent,
   Modal,
-  PanResponder,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  type PanGestureConfig,
+  ScrollView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
@@ -18,6 +23,7 @@ import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 import { Button, IconButton } from "../button/Button";
 import { shouldCloseSheet } from "./sheetDrag";
+import { useSheetScroll } from "./useSheetScroll";
 
 export interface BottomSheetAction {
   label: string;
@@ -43,7 +49,7 @@ export interface BottomSheetProps {
 // 피그마 폭 규칙: 화면 폭에 맞추되 최대 560 에서 멈추고 아래 가운데에 둔다. 토큰에 없는 값이다
 const SHEET_MAX_WIDTH = 560;
 
-// 이만큼 아래로 움직여야 끌기로 본다. 그 전의 떨림은 안의 버튼과 줄의 누름으로 남는다. Android ViewConfiguration 의 touch slop 8dp
+// 이만큼 위아래로 움직여야 끌기로 본다. 그 전의 떨림은 안의 버튼과 줄의 누름으로 남는다. Android ViewConfiguration 의 touch slop 8dp
 const DRAG_SLOP = SPACING["8"];
 
 // RN spring 은 감쇠 계수로 받는다. 2 x 감쇠비 x √강성 (질량 1)
@@ -114,55 +120,53 @@ function useSheet(visible: boolean, onClose: () => void) {
     });
   }, [visible, height, reduceMotion, values]);
 
-  // PanResponder 는 한 번 만들고 바뀌는 값은 여기서 읽는다. 끄는 도중에 새로 만들면 끌기가 끊긴다
+  // pan 콜백은 한 번 만들고 바뀌는 값은 여기서 읽는다
   const latest = useRef({ travel, onClose, reduceMotion });
   useEffect(() => {
     latest.current = { travel, onClose, reduceMotion };
   });
-  // 스크롤되는 내용 위에서 시작한 끌기는 스크롤에 맡긴다. 내용이 짧으면 시트 어디서든 끈다
-  const touch = useRef({ inScroll: false, viewport: 0, content: 0 });
-  const [pan] = useState(() => {
-    const release = (dy: number, vy: number) => {
-      const { travel: h, onClose: close, reduceMotion: reduce } = latest.current;
-      // PanResponder 의 vy 는 ms 당이다. Compose 문턱은 초당이다
-      if (shouldCloseSheet(Math.max(0, dy), vy * 1000, h)) close();
-      else settle(values, 1, reduce);
-    };
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => {
-        const t = touch.current;
-        if (t.inScroll && t.content > t.viewport) return false;
-        return g.dy > DRAG_SLOP && g.dy > Math.abs(g.dx);
-      },
+  const scroll = useSheetScroll();
+  // 시트가 끌기를 가져간 때의 translationY. null 이면 아직 목록 스크롤 몫이다
+  const taken = useRef<number | null>(null);
+  const [panConfig] = useState<PanGestureConfig>(() => ({
+    // 콜백이 RN Animated 값을 JS 에서 옮긴다
+    disableReanimated: true,
+    activeOffsetY: [-DRAG_SLOP, DRAG_SLOP],
+    onUpdate: (e) => {
+      if (taken.current === null) {
+        // 시트는 늘 펼친 자리라 더 펼 자리가 없다
+        if (!scroll.takes(e.changeY, false)) return;
+        taken.current = e.translationY;
+        scroll.lock(true);
+      }
       // 위로는 펼친 자리에서 멈춘다
-      onPanResponderMove: (_, g) =>
-        values.progress.setValue(1 - Math.max(0, g.dy) / latest.current.travel),
-      onPanResponderRelease: (_, g) => release(g.dy, g.vy),
-      onPanResponderTerminate: () => settle(values, 1, latest.current.reduceMotion),
-    }).panHandlers;
-  });
+      values.progress.setValue(
+        1 - Math.max(0, e.translationY - taken.current) / latest.current.travel,
+      );
+    },
+    onDeactivate: (e) => {
+      if (taken.current === null) return;
+      const { travel: h, onClose: close, reduceMotion: reduce } = latest.current;
+      // RNGH 의 속도는 초당이라 Compose 문턱과 단위가 같다
+      const dy = Math.max(0, e.translationY - taken.current);
+      if (!e.canceled && shouldCloseSheet(dy, e.velocityY, h)) close();
+      else settle(values, 1, reduce);
+    },
+    onFinalize: () => {
+      taken.current = null;
+      scroll.lock(false);
+    },
+  }));
+  const pan = usePanGesture(panConfig);
 
   const handlers = {
     sheet: {
-      ...pan,
-      onTouchStartCapture: () => {
-        touch.current.inScroll = false;
-      },
+      ...scroll.sheet,
       onLayout: (e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height),
     },
-    scroll: {
-      onTouchStart: () => {
-        touch.current.inScroll = true;
-      },
-      onLayout: (e: LayoutChangeEvent) => {
-        touch.current.viewport = e.nativeEvent.layout.height;
-      },
-      onContentSizeChange: (_: number, h: number) => {
-        touch.current.content = h;
-      },
-    },
+    scroll: { ...scroll.scroll, simultaneousWith: pan },
   };
-  return { shown, values, travel, handlers };
+  return { shown, values, travel, pan, handlers };
 }
 
 const useTones = themed((c) =>
@@ -191,7 +195,7 @@ export function BottomSheet({
   const t = useTones();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const { shown, values, travel, handlers } = useSheet(visible, onClose);
+  const { shown, values, travel, pan, handlers } = useSheet(visible, onClose);
   const frame = useMemo(
     () =>
       StyleSheet.create({
@@ -236,78 +240,79 @@ export function BottomSheet({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <View style={[styles.stage, frame.stage]}>
+      {/* Modal 은 앱 뿌리 밖 창에 떠서 RNGH 뿌리를 따로 둔다 */}
+      <GestureHandlerRootView style={[styles.stage, frame.stage]}>
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel="시트 닫기"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, t.scrim, moving.scrim]}
         />
-        <Animated.View
-          {...handlers.sheet}
-          style={[styles.sheet, t.sheet, frame.sheet, moving.sheet]}
-        >
-          {closeBy === "handle" && (
-            <View aria-hidden style={styles.handle}>
-              <View style={[styles.grabber, t.grabber]} />
-            </View>
-          )}
-          {hasHeader && (
-            <View style={[styles.inset, styles.header]}>
-              <View style={styles.titleRow}>
-                {title !== undefined && (
-                  <Text accessibilityRole="header" style={[styles.title, t.title]}>
-                    {title}
-                  </Text>
+        <GestureDetector gesture={pan}>
+          <Animated.View
+            {...handlers.sheet}
+            style={[styles.sheet, t.sheet, frame.sheet, moving.sheet]}
+          >
+            {closeBy === "handle" && (
+              <View aria-hidden style={styles.handle}>
+                <View style={[styles.grabber, t.grabber]} />
+              </View>
+            )}
+            {hasHeader && (
+              <View style={[styles.inset, styles.header]}>
+                <View style={styles.titleRow}>
+                  {title !== undefined && (
+                    <Text accessibilityRole="header" style={[styles.title, t.title]}>
+                      {title}
+                    </Text>
+                  )}
+                  {closeBy === "button" && (
+                    <IconButton
+                      variant="ghost"
+                      size="large"
+                      color="assistive"
+                      icon="x"
+                      accessibilityLabel="닫기"
+                      onPress={onClose}
+                    />
+                  )}
+                </View>
+                {description !== undefined && (
+                  <Text style={[styles.description, t.description]}>{description}</Text>
                 )}
-                {closeBy === "button" && (
-                  <IconButton
-                    variant="ghost"
-                    size="large"
+              </View>
+            )}
+            <ScrollView
+              {...handlers.scroll}
+              style={styles.scroll}
+              contentContainerStyle={[styles.inset, styles.content]}
+            >
+              {children}
+            </ScrollView>
+            {actions && (
+              <View style={[styles.inset, styles.actions]}>
+                {actions.secondary && (
+                  <Button
+                    variant="outlined"
                     color="assistive"
-                    icon="x"
-                    accessibilityLabel="닫기"
-                    onPress={onClose}
+                    size="xlarge"
+                    label={actions.secondary.label}
+                    onPress={actions.secondary.onPress}
                   />
                 )}
+                {/* 주요 버튼은 남은 폭을 채운다 */}
+                <View style={styles.primary}>
+                  <Button
+                    size="xlarge"
+                    label={actions.primary.label}
+                    onPress={actions.primary.onPress}
+                  />
+                </View>
               </View>
-              {description !== undefined && (
-                <Text style={[styles.description, t.description]}>{description}</Text>
-              )}
-            </View>
-          )}
-          <ScrollView
-            {...handlers.scroll}
-            style={styles.scroll}
-            contentContainerStyle={[styles.inset, styles.content]}
-            // 내용이 짧으면 iOS 스크롤이 끌기를 가져가지 않는다
-            alwaysBounceVertical={false}
-          >
-            {children}
-          </ScrollView>
-          {actions && (
-            <View style={[styles.inset, styles.actions]}>
-              {actions.secondary && (
-                <Button
-                  variant="outlined"
-                  color="assistive"
-                  size="xlarge"
-                  label={actions.secondary.label}
-                  onPress={actions.secondary.onPress}
-                />
-              )}
-              {/* 주요 버튼은 남은 폭을 채운다 */}
-              <View style={styles.primary}>
-                <Button
-                  size="xlarge"
-                  label={actions.primary.label}
-                  onPress={actions.primary.onPress}
-                />
-              </View>
-            </View>
-          )}
-        </Animated.View>
-      </View>
+            )}
+          </Animated.View>
+        </GestureDetector>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

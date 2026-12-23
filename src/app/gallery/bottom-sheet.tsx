@@ -8,7 +8,7 @@ import { BottomSheet } from "../../shared/ui/bottom-sheet/BottomSheet";
 import { BottomSheetListItem } from "../../shared/ui/bottom-sheet/BottomSheetListItem";
 import { Button } from "../../shared/ui/button/Button";
 
-type Sheet = "terms" | "promo" | "sort" | "long";
+type Sheet = "terms" | "promo" | "sort" | "long" | "list";
 
 const SORTS = ["최신순", "오래된순", "주제순"];
 
@@ -18,10 +18,14 @@ const TERMS =
 // 넘쳐서 시트 안에서 스크롤되는지 보는 긴 글
 const LONG = Array.from({ length: 12 }, (_, i) => `${i + 1}조. ${TERMS}`);
 
+// 손잡이 끌기, 목록 스크롤, 맨 위에서 끌어 내림, 줄 누름이 서로 겹치지 않는지 보는 긴 목록
+const SUBJECTS = Array.from({ length: 30 }, (_, i) => `과목 ${i + 1}`);
+
 export default function BottomSheetGallery() {
   const styles = useStyles();
   const [open, setOpen] = useState<Sheet | null>(null);
   const [sort, setSort] = useState(SORTS[0]);
+  const [subject, setSubject] = useState(SUBJECTS[0]);
   const close = () => setOpen(null);
   return (
     <GalleryPage>
@@ -30,8 +34,10 @@ export default function BottomSheetGallery() {
         <Button label="홍보 (머리 끔)" onPress={() => setOpen("promo")} />
         <Button label="옵션 고르기 (버튼 끔)" onPress={() => setOpen("sort")} />
         <Button label="긴 내용 (스크롤)" onPress={() => setOpen("long")} />
+        <Button label="긴 목록 (손잡이, 스크롤)" onPress={() => setOpen("list")} />
       </GallerySection>
       <Text style={styles.body}>지금 정렬: {sort}</Text>
+      <Text style={styles.body}>지금 과목: {subject}</Text>
 
       <BottomSheet
         visible={open === "terms"}
@@ -84,6 +90,20 @@ export default function BottomSheetGallery() {
           <Text key={line} style={styles.body}>
             {line}
           </Text>
+        ))}
+      </BottomSheet>
+
+      <BottomSheet visible={open === "list"} onClose={close} title="과목">
+        {SUBJECTS.map((label) => (
+          <BottomSheetListItem
+            key={label}
+            label={label}
+            selected={label === subject}
+            onPress={() => {
+              setSubject(label);
+              close();
+            }}
+          />
         ))}
       </BottomSheet>
     </GalleryPage>
