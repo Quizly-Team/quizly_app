@@ -37,7 +37,7 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
 }
 
 // 화면이 쓰는 머리줄 옵션. 화면 파일에서 <Stack.Screen options={headerOptions({ title, left, right })} /> 로 쓴다.
-// iOS 는 native Stack 이 그린다. 버튼도 시스템 바 버튼 (SF Symbol) 이라 시스템이 유리 판과 뒤로 버튼, 스크롤 흐림을 그리고 iPhone Duo 에서 버튼을 옆 세로 바로 옮긴다.
+// iOS 는 native Stack 이 그린다. 버튼도 시스템 바 버튼 (Lucide 그림) 이라 시스템이 유리 판과 뒤로 버튼, 스크롤 흐림을 그리고 iPhone Duo 에서 버튼을 옆 세로 바로 옮긴다.
 // Android 는 피그마 모양을 Header 로 그린다 (피그마 Glass 와 Header 쓰는 규칙, docs/ai/plan/85.md, 96.md)
 export function headerOptions(
   header: HeaderProps & { left?: HeaderItems; right?: HeaderItems },
