@@ -10,7 +10,7 @@ export type TextareaProps = FieldCommonProps & {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-  // 피그마 Count 의 분모. 주면 오른쪽 아래에 글자 수가 뜬다 (피그마 Show Counter). 넘겨도 자르지 않고 오류로 보인다 (피그마 오류 설명)
+  // 피그마 Count 의 분모. 주면 오른쪽 아래에 글자 수가 뜨고 그 이상은 입력되지 않는다 (디자이너 2026-12-24). 밖에서 넘긴 값만 오류로 보인다
   maxLength?: number;
 };
 
@@ -80,6 +80,7 @@ export function Textarea({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
+        maxLength={maxLength}
         placeholderTextColor={disabled ? t.disabled : t.placeholder}
         editable={!disabled}
         onFocus={() => setIsFocused(true)}
