@@ -1,6 +1,6 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useMemo, useState } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text } from "react-native";
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text } from "react-native";
 
 import { SPACING, TYPOGRAPHY } from "../../constants/theme";
 import { touchSlop } from "../../layout/touchSlop";
@@ -42,11 +42,13 @@ const SLOP = touchSlop(ITEM_SIZE);
 // AOSP RippleForeground 의 면 나타남 OPACITY_ENTER_DURATION 75ms, 사라짐 OPACITY_EXIT_DURATION 150ms, 선형
 const FACE_MOTION = { in: 75, out: 150, easing: Easing.linear };
 
-// glass 는 iOS 26 이상의 진짜 유리, tint 는 피그마 판 (Android, iOS 25 이하), opaque 는 iOS 투명도 줄이기
-type GlassMode = "glass" | "tint" | "opaque";
+// glass 는 iOS 26 이상의 진짜 유리, tint 는 피그마 판 (iOS 25 이하, 웹), opaque 는 iOS 투명도 줄이기, plain 은 판 없는 Android
+type GlassMode = "glass" | "tint" | "opaque" | "plain";
 
 function useGlassMode(): GlassMode {
   const reduceTransparency = useReduceTransparency();
+  // 유리는 iOS 모양이라 Android 는 판을 그리지 않는다 (디자이너 2026-12-24)
+  if (Platform.OS === "android") return "plain";
   if (reduceTransparency) return "opaque";
   return isLiquidGlassAvailable() ? "glass" : "tint";
 }
@@ -64,7 +66,7 @@ const useTones = themed((c) => {
     face: StyleSheet.create({
       // 유리는 시스템이 빛 테두리와 흐림을 그린다
       glass: {},
-      // 피그마 effect glass 의 위 빛 테두리는 glass/highlight, 아래는 라이트 hex 가 같은 glass/tint. 흐림은 Android 에 라이브러리를 넣지 않아 뺀다
+      // 피그마 effect glass 의 위 빛 테두리는 glass/highlight, 아래는 라이트 hex 가 같은 glass/tint. 흐림은 라이브러리를 넣지 않아 뺀다
       tint: {
         backgroundColor: c.glass.tint,
         boxShadow: [
@@ -74,6 +76,7 @@ const useTones = themed((c) => {
         ],
       },
       opaque: { backgroundColor: c.background.elevated, boxShadow: [stroke] },
+      plain: {},
     }),
     ...StyleSheet.create({
       // Pressed, Selected 의 회색 면. 피그마 hex 가 같은 fill/border 와 다크 값도 같다

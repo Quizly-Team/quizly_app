@@ -62,7 +62,7 @@ export default function InputGallery() {
             size={size}
             label="학습 내용"
             placeholder="정리한 내용을 붙여넣거나 입력해 주세요"
-            help={`${SHORT_MAX}자를 넘으면 빨간색이 됩니다`}
+            help={`${SHORT_MAX}자까지 입력됩니다`}
             maxLength={SHORT_MAX}
             value={memo}
             onChangeText={setMemo}
