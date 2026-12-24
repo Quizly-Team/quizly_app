@@ -4,6 +4,7 @@ import {
   Easing,
   KeyboardAvoidingView,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -75,7 +76,7 @@ const useTones = themed((c) =>
   }),
 );
 
-// 막을 눌러도 닫지 않는다. 피그마는 "꼭 알려야 할 때" 쓰고 버튼과 닫기(X) 로 닫는다고 적었다
+// 막을 누르면 onClose 다 (디자이너 2026-12-24)
 export function Dialog({
   visible,
   title,
@@ -128,13 +129,23 @@ export function Dialog({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <Animated.View
-        style={[StyleSheet.absoluteFill, t.dimmer, !reduceMotion && { opacity: fade }]}
-      />
+      {/* 스크린 리더는 취소, 닫기(X), 뒤로 가기로 닫아 막을 읽지 않는다 */}
+      <Pressable
+        onPress={onClose}
+        importantForAccessibility="no-hide-descendants"
+        accessible={false}
+        style={StyleSheet.absoluteFill}
+      >
+        <Animated.View
+          style={[StyleSheet.absoluteFill, t.dimmer, !reduceMotion && { opacity: fade }]}
+        />
+      </Pressable>
       {/* Android 는 Modal 창이 edge-to-edge 라 adjustResize 로 줄지 않아 iOS 처럼 키보드 높이만큼 아래를 비운다. offset 만큼 키보드 위로 더 띄운다 */}
       <KeyboardAvoidingView
         behavior="padding"
         keyboardVerticalOffset={EDGE}
+        // 판 밖을 누르면 뒤의 막이 받는다
+        pointerEvents="box-none"
         style={[
           styles.center,
           { paddingTop: insets.top + EDGE, marginBottom: insets.bottom + EDGE },
