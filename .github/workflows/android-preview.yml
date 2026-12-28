@@ -1,0 +1,85 @@
+name: Android preview
+
+# 다른 사람이 각자 Android 폰에 설치해 확인하는 APK (#140).
+# PR 은 댓글에 받기 링크 (GitHub 로그인 필요), dev 머지는 pre-release android-preview 의 APK 를 갈아 끼운다 (로그인 없이 받기).
+# 시크릿을 쓰지 않는다. 서명은 Expo 템플릿의 debug keystore 라 스토어에 올릴 수 없는 확인용이다
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      # android/ 는 생성물이라 레포에 없다 (CNG)
+      - run: npx expo prebuild --platform android --no-install
+      # 요즘 Android 폰은 거의 arm64 다. ABI 를 하나만 만들어 빌드 시간을 줄인다
+      - name: assembleRelease
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+      - run: mv android/app/build/outputs/apk/release/app-release.apk quizly-preview.apk
+
+      - id: artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: quizly-preview-pr${{ github.event.number }}
+          path: quizly-preview.apk
+          retention-days: 14
+      # 같은 PR 에는 댓글 하나를 고쳐 쓴다. 표시 문자열로 이 워크플로의 댓글만 찾는다
+      - name: PR 댓글
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          URL: ${{ steps.artifact.outputs.artifact-url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          MARK="<!-- android-preview -->"
+          BODY="$MARK
+          Android 확인용 APK (커밋 ${SHA:0:7}): [받기]($URL)
+          zip 을 풀어 폰에 설치한다. 받기는 GitHub 로그인이 필요하다. 머지 뒤 최신 dev 는 [android-preview](https://github.com/${{ github.repository }}/releases/tag/android-preview)"
+          ID=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$ID" -f body="$BODY" >/dev/null
+          else
+            gh pr comment "$PR" --body "$BODY"
+          fi
+
+      - name: dev pre-release 갈아 끼우기
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="최신 dev (${GITHUB_SHA:0:7}) 의 Android 확인용 APK. 폰에서 quizly-preview.apk 를 받아 설치한다. 스토어용이 아니다"
+          if gh release view android-preview >/dev/null 2>&1; then
+            # 태그를 이번 커밋으로 옮긴다. 받기 주소는 그대로다
+            gh api -X PATCH "repos/${{ github.repository }}/git/refs/tags/android-preview" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release upload android-preview quizly-preview.apk --clobber
+            gh release edit android-preview --notes "$NOTES"
+          else
+            gh release create android-preview quizly-preview.apk --prerelease --title "Android preview (dev)" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
