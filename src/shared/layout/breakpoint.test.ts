@@ -15,7 +15,7 @@ describe("resolveBreakpoint", () => {
     expect(resolveBreakpoint(TABLET_MIN_WIDTH + 1)).toBe("tablet");
   });
 
-  it("임계 폭은 768 이다", () => {
-    expect(TABLET_MIN_WIDTH).toBe(768);
+  it("임계 폭은 600 이다", () => {
+    expect(TABLET_MIN_WIDTH).toBe(600);
   });
 });

@@ -41,7 +41,7 @@ model: opus
 
 - 스타일은 `StyleSheet.create`. 색, 간격, 라운딩, 타이포는 **`src/shared/constants/theme.ts` 에서만** 꺼낸다
 - `theme.ts` 를 직접 수정하지 않는다. 생성물이다. 값을 바꾸려면 디자이너가 토큰을 고친다
-- 태블릿과 폰 전환은 `useBreakpoint()` 로 **한 컴포넌트 안에서** 한다. 화면을 두 벌 만들지 않는다
+- 태블릿과 폰 전환은 `useWindowLayout()` 으로 **한 컴포넌트 안에서** 한다. 화면을 두 벌 만들지 않는다
 - 매직 넘버 금지. 임계값은 계획이 지정한 상수 파일 한 곳에
 - `any` 금지, non-null assertion(`!`) 금지, `enum` 대신 `as const`
 - `console.log` 를 남기지 않는다

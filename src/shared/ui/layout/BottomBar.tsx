@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SPACING } from "../../constants/theme";
-import { useBreakpoint } from "../../layout/useBreakpoint";
+import { useWindowLayout } from "../../layout/useWindowLayout";
 import { themed } from "../../theme/themed";
 import { Button } from "../button/Button";
 
@@ -13,13 +13,11 @@ export interface MainAction {
   disabled?: boolean;
 }
 
-// 피그마 Device. Tablet 좌우 40, Phone 좌우 20
-const SIDE = { tablet: SPACING["40"], phone: SPACING["20"] } as const;
-
 // 화면 맨 아래에 둔다. 스크롤 상자 밖, 그 형제로 놓아야 내용이 스크롤돼도 보인다
 export function BottomBar({ label, onPress, disabled }: MainAction) {
   const styles = useStyles();
-  const side = SIDE[useBreakpoint()];
+  // 피그마 Device. 넓은 화면 좌우 40, 좁은 화면 20 (공통 규칙 표)
+  const side = useWindowLayout().gutter;
   const insets = useSafeAreaInsets();
   return (
     <View
