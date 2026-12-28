@@ -21,12 +21,12 @@ type HeaderOptionsInput = HeaderProps & {
   background?: HeaderBackground;
 };
 
-type AndroidHeaderProps = Pick<NativeStackHeaderProps, "back" | "navigation"> & {
+type AndroidHeaderProps = Pick<NativeStackHeaderProps, "back" | "navigation" | "options"> & {
   header: HeaderOptionsInput;
 };
 
 // Android 머리줄. 뒤로 갈 곳이 있고 왼쪽 버튼을 따로 안 주면 피그마 Android 예시대로 arrow-left 를 놓는다
-function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
+function AndroidHeader({ back, navigation, options, header }: AndroidHeaderProps) {
   const t = useStyles();
   const insets = useSafeAreaInsets();
   const top = Math.max(insets.top, NO_INSET_GAP);
@@ -36,9 +36,12 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
     !header.transparent && t.inset[background],
     { paddingTop: top, paddingLeft: insets.left, paddingRight: insets.right },
   ];
-  const backItems: GlassItems | undefined = back
-    ? [{ icon: "arrow-left", accessibilityLabel: "뒤로", onPress: () => navigation.goBack() }]
-    : undefined;
+  // 모달은 iOS 처럼 뒤로 버튼이 없다. 닫기는 화면이 준다 (예: 자료 뷰어의 X)
+  const isModal = options.presentation === "modal" || options.presentation === "fullScreenModal";
+  const backItems: GlassItems | undefined =
+    back && !isModal
+      ? [{ icon: "arrow-left", accessibilityLabel: "뒤로", onPress: () => navigation.goBack() }]
+      : undefined;
   return (
     <View style={inset}>
       <Header
@@ -59,8 +62,8 @@ export function headerOptions(header: HeaderOptionsInput): NativeStackNavigation
       headerShown: true,
       // 내용이 머리줄 밑에서 시작한다. 화면이 위 여백을 직접 둔다
       headerTransparent: header.transparent,
-      header: ({ back, navigation }) => (
-        <AndroidHeader back={back} navigation={navigation} header={header} />
+      header: ({ back, navigation, options }) => (
+        <AndroidHeader back={back} navigation={navigation} options={options} header={header} />
       ),
     };
   }

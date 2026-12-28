@@ -16,8 +16,8 @@ export interface MainAction {
 // 화면 맨 아래에 둔다. 스크롤 상자 밖, 그 형제로 놓아야 내용이 스크롤돼도 보인다
 export function BottomBar({ label, onPress, disabled }: MainAction) {
   const styles = useStyles();
-  // 피그마 Device. 넓은 화면 좌우 40, 좁은 화면 20 (공통 규칙 표)
-  const side = useWindowLayout().gutter;
+  // 피그마 Device. 넓은 화면 좌우 40, 좁은 화면 20. 버튼은 본문처럼 넓어도 최대 640 가운데 (공통 규칙 표)
+  const { gutter: side, contentMax } = useWindowLayout();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -31,7 +31,9 @@ export function BottomBar({ label, onPress, disabled }: MainAction) {
         },
       ]}
     >
-      <Button size="xlarge" label={label} onPress={onPress} disabled={disabled} />
+      <View style={[styles.column, { maxWidth: contentMax }]}>
+        <Button size="xlarge" label={label} onPress={onPress} disabled={disabled} />
+      </View>
     </View>
   );
 }
@@ -45,5 +47,6 @@ const useStyles = themed((c) =>
       borderTopWidth: 1,
       borderColor: c.line.normal,
     },
+    column: { width: "100%", alignSelf: "center" },
   }),
 );
