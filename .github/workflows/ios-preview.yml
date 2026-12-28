@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 90
     env:
       APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+      # Appetize 에 있는 iOS 버전 중 하나 (2026-12-28 기준 27.2, 26, 18, 17.2)
+      APPETIZE_IOS: "27.2"
     steps:
       - id: token
         run: echo "ok=${{ env.APPETIZE_API_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
@@ -74,9 +76,11 @@ jobs:
             -d "{\"platform\":\"ios\",\"fileType\":\"zip\",\"url\":\"$ZIP\",\"note\":\"dev ${GITHUB_SHA:0:7}\"}")
           KEY=$(echo "$RES" | jq -r .publicKey)
           [ -n "$KEY" ] && [ "$KEY" != "null" ] || { echo "Appetize 응답에 publicKey 가 없다"; exit 1; }
+          # Appetize 기본 OS 는 iOS 17 이라 Liquid Glass 가 안 보인다. iOS 26 이상으로 연다
+          LINK="https://appetize.io/app/$KEY?osVersion=$APPETIZE_IOS"
           gh release edit ios-preview --notes "최신 dev (${GITHUB_SHA:0:7}) 의 iOS 확인용 빌드. 폰이나 PC 브라우저에서 아래 링크를 연다 (설치 없음).
 
-          https://appetize.io/app/$KEY
+          $LINK
 
           appetize:$KEY"
-          echo "Appetize: https://appetize.io/app/$KEY" >> "$GITHUB_STEP_SUMMARY"
+          echo "Appetize: $LINK" >> "$GITHUB_STEP_SUMMARY"
