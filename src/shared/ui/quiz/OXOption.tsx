@@ -15,7 +15,7 @@ export interface OXOptionProps {
   // 피그마 State. 채점 전후 값은 optionState 가 정한다
   state: OptionState;
   onPress: () => void;
-  // Medium 은 두 칸이 폭을 나눠 채우고 높이는 놓이는 줄을 따른다. Small 은 200 x 128 고정 (높이가 낮은 가로 화면)
+  // Medium 은 두 칸이 폭을 나눠 채우고 높이는 놓이는 줄을 따른다. Small 은 높이 128 이고 폭은 두 칸이 나눠 채운다. 200 고정은 쓰는 쪽이 감싸서 준다 (피그마 설명)
   size?: OXOptionSize;
   // 끄면 정답, 내 답 표시를 숨긴다 (피그마 Show Result)
   showResult?: boolean;
@@ -44,7 +44,7 @@ const SIZES = {
     glyph: 48,
     ...StyleSheet.create({
       box: {
-        width: SPACING["80"] * 2 + SPACING["40"],
+        flex: 1,
         height: SPACING["64"] * 2,
         padding: SPACING["16"],
       },
