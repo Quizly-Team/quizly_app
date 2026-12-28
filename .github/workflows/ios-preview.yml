@@ -1,0 +1,82 @@
+name: iOS preview
+
+# 다른 사람이 각자 폰 브라우저에서 iOS 앱을 눌러 보게 한다 (#146). Apple Developer 계정 없이 Appetize 로 본다.
+# dev 머지마다 iOS 시뮬레이터 Release 빌드 (JS 가 앱 안에 들어 있다) 를 pre-release ios-preview 에 올리고 Appetize 앱을 갱신한다.
+# Appetize 는 공개 주소의 파일을 가져가서 public 레포 릴리스 첨부 파일을 쓴다.
+# 시크릿 APPETIZE_API_TOKEN 이 없으면 빌드하지 않고 끝난다 (macOS 러너 시간을 아낀다)
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  appetize:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+    steps:
+      - id: token
+        run: echo "ok=${{ env.APPETIZE_API_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.token.outputs.ok != 'true'
+        run: echo "::notice::APPETIZE_API_TOKEN 시크릿이 없어 iOS 빌드를 건너뛴다"
+
+      - if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v7
+      - if: steps.token.outputs.ok == 'true'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - if: steps.token.outputs.ok == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.token.outputs.ok == 'true'
+        run: npm ci
+      # ios/ 는 생성물이라 레포에 없다 (CNG). prebuild 가 pod install 까지 한다
+      - if: steps.token.outputs.ok == 'true'
+        run: npx expo prebuild --platform ios
+      # Appetize 는 시뮬레이터 빌드만 받는다. ARM 시뮬레이터를 권한다 (Appetize iOS 문서). 서명은 필요 없다
+      - name: 시뮬레이터 빌드
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          xcodebuild -workspace ios/Quizly.xcworkspace -scheme Quizly -configuration Release \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" ARCHS=arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          (cd build/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/quizly-ios-sim.zip" Quizly.app)
+
+      - name: ios-preview 릴리스와 Appetize 갱신
+        if: steps.token.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view ios-preview >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/tags/ios-preview" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release upload ios-preview quizly-ios-sim.zip --clobber
+          else
+            gh release create ios-preview quizly-ios-sim.zip --prerelease --title "iOS preview (dev)" --notes "준비 중" --target "$GITHUB_SHA"
+          fi
+          ZIP="https://github.com/$REPO/releases/download/ios-preview/quizly-ios-sim.zip"
+          # Appetize 앱 키는 릴리스 설명의 "appetize:<키>" 줄에 둔다. 없으면 새 앱을 만든다
+          KEY=$(gh release view ios-preview --json body -q .body | sed -n 's/^appetize:\([A-Za-z0-9_-]*\)$/\1/p' | head -1)
+          URL="https://api.appetize.io/v1/apps${KEY:+/$KEY}"
+          RES=$(curl -fsS -X POST "$URL" -H "X-API-KEY: $APPETIZE_API_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"platform\":\"ios\",\"fileType\":\"zip\",\"url\":\"$ZIP\",\"note\":\"dev ${GITHUB_SHA:0:7}\"}")
+          KEY=$(echo "$RES" | jq -r .publicKey)
+          [ -n "$KEY" ] && [ "$KEY" != "null" ] || { echo "Appetize 응답에 publicKey 가 없다"; exit 1; }
+          gh release edit ios-preview --notes "최신 dev (${GITHUB_SHA:0:7}) 의 iOS 확인용 빌드. 폰이나 PC 브라우저에서 아래 링크를 연다 (설치 없음).
+
+          https://appetize.io/app/$KEY
+
+          appetize:$KEY"
+          echo "Appetize: https://appetize.io/app/$KEY" >> "$GITHUB_STEP_SUMMARY"
