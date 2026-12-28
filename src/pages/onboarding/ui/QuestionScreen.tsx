@@ -63,7 +63,11 @@ export function QuestionScreen({
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={frame.styles.body}>
+      <ScrollView
+        // iOS 유리 머리줄 밑에서 시작하는 내용을 머리줄 높이만큼 내린다 (갤러리 화면과 같다)
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={frame.styles.body}
+      >
         <View style={frame.styles.column}>
           <Question
             question={question.text}

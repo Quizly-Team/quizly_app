@@ -28,7 +28,12 @@ export function MaterialPickScreen({ onPick, onPreview }: MaterialPickScreenProp
   // 좁은 화면에서만 제목을 두 줄로 끊는다 (피그마 휴대폰 세로와 가로)
   const title = `어떤 자료로${frame.layout.breakpoint === "phone" ? "\n" : " "}문제를 풀어 볼까요?`;
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={frame.styles.body}>
+    <ScrollView
+      // iOS 유리 머리줄 밑에서 시작하는 내용을 머리줄 높이만큼 내린다 (갤러리 화면과 같다)
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.screen}
+      contentContainerStyle={frame.styles.body}
+    >
       <View style={frame.styles.column}>
         <View style={styles.heading}>
           <Text accessibilityRole="header" style={styles.title}>
