@@ -50,19 +50,20 @@ Plan 비평  ->  〔사람 승인〕  ->  Implement 비평  ->  QA
 
 ## 스택
 
-| 구분          | 값                                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임        | Expo SDK 58, React Native 0.88, React 19.3                                                                                          |
-| 언어          | TypeScript `strict`                                                                                                                 |
-| 라우팅        | expo-router (파일 기반, `src/app/`)                                                                                                 |
-| 서버 상태     | TanStack Query (첫 API 호출이 생길 때 도입)                                                                                         |
-| 클라 상태     | 없다. 실제로 필요할 때 Zustand                                                                                                      |
-| 스타일        | `StyleSheet` + `src/shared/constants/theme.ts`                                                                                      |
-| Lint          | oxlint                                                                                                                              |
-| Format        | oxfmt                                                                                                                               |
-| 테스트        | vitest (순수 함수 전용)                                                                                                             |
-| 플랫폼        | **iOS 와 Android 한 코드.** 출시만 Android 먼저                                                                                     |
-| 시각적 테스트 | Storybook (`@storybook/react-native-web-vite`) + Chromatic. PR 마다 스냅샷을 baseline 과 비교한다. 웹 근사이고 기기 렌더링이 아니다 |
+| 구분           | 값                                                                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임         | Expo SDK 58, React Native 0.88, React 19.3                                                                                                                                                   |
+| 언어           | TypeScript `strict`                                                                                                                                                                          |
+| 라우팅         | expo-router (파일 기반, `src/app/`)                                                                                                                                                          |
+| 서버 상태      | TanStack Query (첫 API 호출이 생길 때 도입)                                                                                                                                                  |
+| 클라 상태      | 없다. 실제로 필요할 때 Zustand                                                                                                                                                               |
+| 스타일         | `StyleSheet` + `src/shared/constants/theme.ts`                                                                                                                                               |
+| Lint           | oxlint                                                                                                                                                                                       |
+| Format         | oxfmt                                                                                                                                                                                        |
+| 테스트         | vitest (순수 함수 전용)                                                                                                                                                                      |
+| 플랫폼         | **iOS 와 Android 한 코드.** 출시만 Android 먼저                                                                                                                                              |
+| 시각적 테스트  | Storybook (`@storybook/react-native-web-vite`) + Chromatic. PR 마다 스냅샷을 baseline 과 비교한다. 웹 근사이고 기기 렌더링이 아니다                                                          |
+| 기기 확인 배포 | Android: PR 마다 APK (PR 댓글), dev 머지마다 pre-release `android-preview` (`.github/workflows/android-preview.yml`). iOS 실기기는 Apple Developer 계정이 있어야 TestFlight 로 가능 (미확보) |
 
 New Architecture(JSI, Fabric, TurboModules)가 기본이다. 브릿지는 없다. 라이브러리를 고를 때 지원 여부를 확인한다.
 
