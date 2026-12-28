@@ -25,10 +25,11 @@ function useFinishTrial() {
 
 // 건너뛰기 → 끝냄 저장 뒤 메인 탭. 뒤로 가기는 Stack 이 둔다 (iOS 시스템 버튼, Android arrow-left)
 // shortcut: 로그인 화면이 없어 메인 탭으로 보낸다, 로그인 화면이 생기면 그리로 (#138)
-function useSkipHeader() {
+function useSkipHeader(background?: "alternative") {
   const router = useRouter();
   const finish = useFinishTrial();
   return headerOptions({
+    background,
     right: [{ label: "건너뛰기", onPress: () => finish(() => router.replace("/")) }],
   });
 }
@@ -37,7 +38,8 @@ function useSkipHeader() {
 export function MaterialPickPage() {
   const router = useRouter();
   const { dispatch } = useTrial();
-  const header = useSkipHeader();
+  // 자료 고르기는 바탕이 회색이라 머리줄도 같은 색 (피그마 F-1)
+  const header = useSkipHeader("alternative");
   return (
     <>
       <Stack.Screen options={header} />
