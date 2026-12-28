@@ -42,6 +42,8 @@ export interface QuizSheetProps {
   handle?: boolean;
   // 피그마 Primary 와 Secondary Button
   actions: { primary: BottomSheetAction; secondary?: BottomSheetAction };
+  // 접힌 시트의 잰 높이 (아래 Safe Area 포함). 쓰는 쪽 본문이 시트 밑에 가리지 않게 아래 여백으로 쓴다
+  onCollapsedLayout?: (height: number) => void;
 }
 
 const RESULT = {
@@ -59,6 +61,7 @@ function useQuizSheet(
   expanded: boolean,
   onExpandedChange: (expanded: boolean) => void,
   handle: boolean,
+  onCollapsedLayout: ((height: number) => void) | undefined,
 ) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -182,7 +185,12 @@ function useQuizSheet(
       onLayout: (e: LayoutChangeEvent) =>
         setStage({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height }),
     },
-    measure: { onLayout: (e: LayoutChangeEvent) => setCollapsed(e.nativeEvent.layout.height) },
+    measure: {
+      onLayout: (e: LayoutChangeEvent) => {
+        setCollapsed(e.nativeEvent.layout.height);
+        onCollapsedLayout?.(e.nativeEvent.layout.height);
+      },
+    },
     sheet: scroll.sheet,
     scroll: { ...scroll.scroll, simultaneousWith: pan },
   };
@@ -253,6 +261,7 @@ export function QuizSheet({
   children,
   handle = true,
   actions,
+  onCollapsedLayout,
 }: QuizSheetProps) {
   const t = useTones();
   const insets = useSafeAreaInsets();
@@ -260,6 +269,7 @@ export function QuizSheet({
     expanded,
     onExpandedChange,
     handle,
+    onCollapsedLayout,
   );
   // 피그마 여백: 좌우 20, 기기 Safe Area 가 더 크면 그 값. 아래에 Safe Area 를 붙인다. 가운데에 놓이면 바깥 자리만큼 Safe Area 를 덜 피한다
   const frame = useMemo(

@@ -79,8 +79,9 @@ New Architecture(JSI, Fabric, TurboModules)가 기본이다. 브릿지는 없다
 ## 구조
 
 ```
-src/app/            expo-router. 라우팅과 화면만. 비즈니스 로직 금지
-src/features/       기능 단위 모듈
+src/app/            expo-router 경로. 화면은 pages 에서 한 줄로 내보낸다. 비즈니스 로직 금지
+src/pages/          화면 (흐름) 하나가 한 슬라이스. model/ (순수, RN import 금지) 과 ui/
+src/features/       개발 전용 갤러리
 src/shared/
   layout/           브레이크포인트
   theme/            색을 시스템 모드로 고르는 themed
@@ -91,7 +92,7 @@ docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋
 
 디렉터리는 **코드가 들어갈 때 만든다.** 빈 폴더를 미리 두지 않는다.
 
-- `app/` to `features/` to `shared/` 단방향. feature 간 직접 import 금지
+- `app/` to `pages/` to `shared/` 단방향. 슬라이스 간 직접 import 금지. 구조와 이유는 `docs/ai/architecture.md`
 - barrel export(`index.ts`) 쓰지 않는다
 - **순수 로직은 `react-native` 를 import 하지 않는 모듈에 둔다.** vitest 가 RN 의 Flow 소스를 파싱하지 못한다. `src/shared/layout/windowLayout.ts`(순수)와 `useWindowLayout.ts`(RN)가 그 분리의 예다
 
