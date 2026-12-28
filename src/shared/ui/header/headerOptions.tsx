@@ -23,7 +23,7 @@ function AndroidHeader({ back, navigation, header }: AndroidHeaderProps) {
   const top = Math.max(insets.top, NO_INSET_GAP);
   // 가로에서 카메라 구멍과 둥근 모서리를 피한다. Header 의 좌우 20 은 그 안쪽에 더해진다
   const inset = [
-    t.inset,
+    !header.transparent && t.inset,
     { paddingTop: top, paddingLeft: insets.left, paddingRight: insets.right },
   ];
   const backItems: GlassItems | undefined = back
@@ -45,6 +45,8 @@ export function headerOptions(
   if (Platform.OS !== "ios") {
     return {
       headerShown: true,
+      // 내용이 머리줄 밑에서 시작한다. 화면이 위 여백을 직접 둔다
+      headerTransparent: header.transparent,
       header: ({ back, navigation }) => (
         <AndroidHeader back={back} navigation={navigation} header={header} />
       ),
@@ -58,6 +60,7 @@ export function headerOptions(
   });
   return {
     headerShown: true,
+    headerTransparent: header.transparent,
     title: title ?? "",
     // iOS 는 작은 제목을 늘 가운데에 둔다. 탭 첫 화면의 왼쪽 제목은 iOS 의 큰 제목이고, 스크롤하면 시스템이 가운데 작은 제목으로 접는다
     headerLargeTitle: titleAlign === "leading",

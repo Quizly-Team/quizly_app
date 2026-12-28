@@ -16,6 +16,8 @@ export interface HeaderProps {
   right?: GlassItems;
   // 피그마 Scroll Edge. 내용이 헤더 아래로 지나가는 동안 켠다
   scrolled?: boolean;
+  // 바탕 없이 내용 위에 뜬다 (자료 뷰어의 X). 피그마 속성이 아니라 화면 쓰임이다
+  transparent?: boolean;
 }
 
 // 피그마 Bar 높이 44 와 그 안 간격 12
@@ -34,6 +36,7 @@ export function Header({
   left,
   right,
   scrolled = false,
+  transparent = false,
 }: HeaderProps) {
   const t = useStyles();
   const edge = useFade(scrolled, EDGE_MOTION);
@@ -49,7 +52,7 @@ export function Header({
   const isCenter = titleAlign === "center";
 
   return (
-    <View style={t.header}>
+    <View style={[t.header, transparent && styles.transparent]}>
       <View style={styles.bar}>
         {(isCenter || left) && (
           <View style={isCenter ? side : undefined}>
@@ -99,6 +102,7 @@ const useStyles = themed((c) =>
 );
 
 const styles = StyleSheet.create({
+  transparent: { backgroundColor: "transparent" },
   // 피그마 폭 최대 1200. 넓은 화면에서 가운데에 둔다
   bar: {
     flexDirection: "row",

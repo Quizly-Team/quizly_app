@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RADIUS, SPACING, TYPOGRAPHY } from "../../constants/theme";
+import { resolveWindowLayout } from "../../layout/windowLayout";
 import { useReduceMotion } from "../../lib/useReduceMotion";
 import { themed } from "../../theme/themed";
 import { type BottomSheetAction, MOTION } from "../bottom-sheet/BottomSheet";
@@ -185,8 +186,12 @@ function useQuizSheet(
     sheet: scroll.sheet,
     scroll: { ...scroll.scroll, simultaneousWith: pan },
   };
-  const landscape = stage !== null && stage.width > stage.height;
-  return { stops, stop, open, live, fade, landscape, pan, handlers };
+  // 피그마 공통 규칙: 한 줄 모양은 가로이고 높이가 낮을 때만. 넓은 화면은 본문과 같은 폭으로 가운데에 둔다.
+  // 창이 아니라 겹친 자리 크기로 고른다. Storybook 의 폰 틀 안에서도 기기와 같게 놓인다
+  const layout = stage ? resolveWindowLayout(stage.width, stage.height) : null;
+  const landscape = layout?.lowLandscape ?? false;
+  const side = stage && layout?.contentMax ? Math.max(0, (stage.width - layout.contentMax) / 2) : 0;
+  return { stops, stop, open, live, fade, landscape, side, pan, handlers };
 }
 
 const useTones = themed((c) => ({
@@ -251,22 +256,24 @@ export function QuizSheet({
 }: QuizSheetProps) {
   const t = useTones();
   const insets = useSafeAreaInsets();
-  const { stops, stop, open, live, fade, landscape, pan, handlers } = useQuizSheet(
+  const { stops, stop, open, live, fade, landscape, side, pan, handlers } = useQuizSheet(
     expanded,
     onExpandedChange,
     handle,
   );
-  // 피그마 여백: 좌우 20, 기기 Safe Area 가 더 크면 그 값. 아래에 Safe Area 를 붙인다
+  // 피그마 여백: 좌우 20, 기기 Safe Area 가 더 크면 그 값. 아래에 Safe Area 를 붙인다. 가운데에 놓이면 바깥 자리만큼 Safe Area 를 덜 피한다
   const frame = useMemo(
     () =>
       StyleSheet.create({
         sheet: {
-          paddingLeft: Math.max(SPACING["20"], insets.left),
-          paddingRight: Math.max(SPACING["20"], insets.right),
+          left: side,
+          right: side,
+          paddingLeft: Math.max(SPACING["20"], insets.left - side),
+          paddingRight: Math.max(SPACING["20"], insets.right - side),
           paddingBottom: SPACING["16"] + insets.bottom,
         },
       }),
-    [insets],
+    [insets, side],
   );
   const moving = useMemo(() => {
     if (!stops) return null;
@@ -341,7 +348,7 @@ export function QuizSheet({
         {...handlers.measure}
         aria-hidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.sheet, frame.sheet, styles.docked, styles.measure]}
+        style={[styles.sheet, styles.docked, frame.sheet, styles.measure]}
       >
         {grabber}
         {collapsedBlock}
@@ -350,7 +357,7 @@ export function QuizSheet({
         <GestureDetector gesture={pan}>
           <Animated.View
             {...handlers.sheet}
-            style={[styles.sheet, t.sheet, frame.sheet, styles.docked, moving.sheet]}
+            style={[styles.sheet, t.sheet, styles.docked, frame.sheet, moving.sheet]}
           >
             {grabber}
             {/* 높이가 바뀌는 동안 접힘 내용은 바닥에 붙어 버튼이 제자리에 있다 */}
