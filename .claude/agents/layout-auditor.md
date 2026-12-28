@@ -41,12 +41,12 @@ git diff --unified=0 -- 'src/**/*.tsx' | grep -nE "^\+.*(color|backgroundColor|b
 
 - 파일 이름이나 컴포넌트 이름에 `Tablet`, `Phone`, `Mobile`, `Desktop` 이 붙은 것
 - `.ios.tsx` / `.android.tsx` 로 화면을 가른 것
-- `useBreakpoint()` 결과로 **컴포넌트 전체를 통째 교체**하는 분기 (`bp === 'tablet' ? <TabletHome/> : <PhoneHome/>`)
+- `useWindowLayout()` 결과로 **컴포넌트 전체를 통째 교체**하는 분기 (`bp === 'tablet' ? <TabletHome/> : <PhoneHome/>`)
 
 허용하는 것은 한 컴포넌트 안에서 스타일과 배치만 갈리는 형태다.
 
 ```tsx
-const bp = useBreakpoint();
+const { breakpoint: bp } = useWindowLayout();
 const columns = bp === "tablet" ? 2 : 1;
 ```
 

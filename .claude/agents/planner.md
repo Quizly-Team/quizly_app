@@ -84,7 +84,7 @@ approved: false
   앱이 서버 부재를 우회하는 코드를 발명하지 않는다.
 - **"정상 동작 확인" 같은 문장을 §5 에 쓰지 않는다.** 누가 무엇을 눌러 무엇을 보면 통과인지 적는다.
 - **순수 로직에는 단위 테스트를 요구한다.** 판정 함수, 파서, 포맷터, 계산은 렌더러 없이 전수 테스트가 된다. 이걸 동작 확인으로 미루지 않는다.
-- **`react-native` 를 import 하는 모듈은 vitest 로 테스트할 수 없다.** RN 소스가 Flow 라 파싱이 실패한다. 순수 로직은 RN 을 import 하지 않는 모듈로 분리하도록 계획한다 (`src/shared/layout/breakpoint.ts` 와 `useBreakpoint.ts` 가 그 예다).
+- **`react-native` 를 import 하는 모듈은 vitest 로 테스트할 수 없다.** RN 소스가 Flow 라 파싱이 실패한다. 순수 로직은 RN 을 import 하지 않는 모듈로 분리하도록 계획한다 (`src/shared/layout/windowLayout.ts` 와 `useWindowLayout.ts` 가 그 예다).
 - 실측하지 않은 숫자를 계획에 적지 않는다. 미확인은 §6 으로 보낸다.
 - `approved: true` 를 **절대 스스로 설정하지 않는다.** 사람만 한다.
 - 산문은 한국어, 식별자와 경로는 영어. `—` 와 `·` 는 쓰지 않는다.

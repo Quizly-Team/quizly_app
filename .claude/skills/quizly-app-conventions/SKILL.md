@@ -50,7 +50,7 @@ docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋
 
 - `app/` to `features/` to `shared/` 단방향. feature 간 직접 import 금지. 공유가 필요하면 `shared/` 로 올린다
 - barrel export(`index.ts`) 쓰지 않는다
-- **순수 로직은 `react-native` 를 import 하지 않는 모듈에 둔다.** vitest 가 RN 의 Flow 소스를 파싱하지 못해서 테스트가 통째로 실패한다. `src/shared/layout/` 이 그 분리의 예다. `breakpoint.ts` 는 순수하고 `useBreakpoint.ts` 만 RN 을 import 한다
+- **순수 로직은 `react-native` 를 import 하지 않는 모듈에 둔다.** vitest 가 RN 의 Flow 소스를 파싱하지 못해서 테스트가 통째로 실패한다. `src/shared/layout/` 이 그 분리의 예다. `windowLayout.ts` 는 순수하고 `useWindowLayout.ts` 만 RN 을 import 한다
 
 ## 디자인 토큰
 
@@ -117,16 +117,16 @@ export function Box() {
 
 | 규칙 | 내용 |
 | --- | --- |
-| 브레이크포인트 | **1개만.** `useBreakpoint()` 가 `'phone' | 'tablet'` 을 준다. 화면마다 `useWindowDimensions` 로 직접 분기하지 않는다 |
+| 브레이크포인트 | **1개만 (폭 600, 피그마 공통 규칙).** `useWindowLayout()` 이 공통 규칙 표 (`breakpoint`, 좌우 여백, 헤더 아래 간격, 본문 최대 폭, 문제 크기, 높이가 낮은 가로) 를 준다. 화면마다 `useWindowDimensions` 로 직접 분기하지 않는다 |
 | 간격 | 고정 px 금지. `theme.ts` 의 스케일에서만 꺼낸다 |
 | 2단에서 1단 | **한 컴포넌트 안에서** 전환한다. 화면을 두 벌 만들지 않는다 |
 | 터치 타겟 | 누를 수 있는 요소는 터치 영역이 가로 세로 모두 터치 최소값 `TOUCH_MIN` (iOS 44, Android 48. 위 디자인 토큰 절) 이상이다. 터치 영역은 보이는 크기에 `hitSlop` 을 더한 것이다. 보이는 크기는 피그마 그대로 두고, 모자란 만큼만 `hitSlop` 으로 넓힌다 (피그마 Button, Checkbox 의 Touch Area. 계산은 `src/shared/layout/touchSlop.ts`). 폭이 글자에 따라 바뀌는 요소는 `minWidth` 를 터치 최소값으로 준다. `hitSlop` 과 음수 margin 으로 자리 밖에 번진 부분은 부모 상자 밖에서도 눌린다. Fabric 이 자식의 `hitSlop` 과 넘친 상자를 부모의 layout 넘침(`overflowInset`)에 넣고 (`YogaLayoutableShadowNode.cpp` 의 `getContentBounds`), Android `TouchTargetHelper.kt` 와 iOS `RCTViewComponentView.mm` 이 그 넘침 안의 점을 자식에게 넘기기 때문이다. RN 문서의 "부모 밖으로 넘지 않는다" 는 이 구조와 맞지 않는다. 번진 터치 영역을 자르는 것은 넷이다. `overflow: "hidden"` 인 조상, 스크롤 상자의 경계, 겹치는 뒤 형제, 그리고 RN `View` 가 아닌 네이티브 부모다 (예: 네이티브 헤더의 `headerLeft`, `headerRight` 자리. Android `TouchTargetHelper.kt` 는 RN 뷰가 아닌 `ViewGroup` 을 `clipChildren` 으로 자른다). 놓는 쪽은 번진 터치 영역이 앞의 셋에 걸리지 않게 두고, 넷째 자리에는 번짐만큼 패딩을 준 `View` 로 감싸 넣는다. 번짐은 iOS 44, Android 48 순으로 Button Small 위아래 6, 8, Medium 위아래 2, 4, Text 변형 양옆 8 (Small, Medium 은 위아래도 위와 같다), IconButton Small 사방 6, 8, Medium 사방 2, 4, Ghost Small 사방 14, 16, Medium 12, 14, Large 10, 12, Checkbox Medium 사방 10, 12, Small 사방 12, 14, Switch Medium 위아래 6, 8, Small 위아래 10, 12 와 양옆 2, 4, Radio Medium 사방 10, 12, Small 사방 12, 14, CheckMark Medium 사방 12, 14, Small 사방 14, 16 이다 |
-| 시각적 테스트 | Chromatic mode 는 색 모드 `light`, `dark` 둘이다. `.storybook/preview.tsx` 가 모든 story 에 걸고, 색이 주제가 아닌 story 만 `dark` 를 끈다 (`theme.stories.tsx` 의 `LIGHT_ONLY`). 폭 mode 는 없다. 모든 story 를 Chromatic 기본 viewport 폭 1200 하나로 찍고, 그 폭에서 `useBreakpoint()` 는 언제나 `'tablet'` 이다. **phone 배치는 스냅샷에 없다.** `useBreakpoint()` 로 배치가 바뀌는 컴포넌트의 story 를 처음 넣는 PR 이 tablet, phone 두 mode 를 같이 넣는다. 폭을 정하는 규칙은 `docs/ai/plan/storybook-chromatic.md` §6-1. 폭 mode 를 더할 때 그 mode 에 `scheme` 을 주지 않으면 라이트로 찍힌다 |
+| 시각적 테스트 | Chromatic mode 는 색 모드 `light`, `dark` 둘이다. `.storybook/preview.tsx` 가 모든 story 에 걸고, 색이 주제가 아닌 story 만 `dark` 를 끈다 (`theme.stories.tsx` 의 `LIGHT_ONLY`). 폭 mode 는 없다. 모든 story 를 Chromatic 기본 viewport 폭 1200 하나로 찍고, 그 폭에서 `useWindowLayout().breakpoint` 는 언제나 `'tablet'` 이다. **phone 배치는 스냅샷에 없다.** `useWindowLayout()` 으로 배치가 바뀌는 컴포넌트의 story 를 처음 넣는 PR 이 tablet, phone 두 mode 를 같이 넣는다. 폭을 정하는 규칙은 `docs/ai/plan/storybook-chromatic.md` §6-1. 폭 mode 를 더할 때 그 mode 에 `scheme` 을 주지 않으면 라이트로 찍힌다 |
 
 허용하는 형태는 이렇다.
 
 ```tsx
-const bp = useBreakpoint();
+const { breakpoint: bp } = useWindowLayout();
 const columns = bp === "tablet" ? 2 : 1;
 ```
 
@@ -181,7 +181,7 @@ RN 0.76 부터 New Architecture(JSI, Fabric, TurboModules)가 기본이고 **브
 | 폴더 | 소문자 또는 kebab-case | `layout`, `mock-exam` |
 | 라우트 파일 | kebab-case | `mock-exam.tsx` |
 | 컴포넌트 파일 | PascalCase | `QuizCard.tsx` |
-| 훅 파일 | `use{Feature}` | `useBreakpoint.ts` |
+| 훅 파일 | `use{Feature}` | `useWindowLayout.ts` |
 | 그 외 | camelCase + 역할 접미사 | `quiz.api.ts`, `auth.store.ts` |
 | 상수 | UPPER_SNAKE_CASE | `TABLET_MIN_WIDTH` |
 | Boolean | `is` / `has` / `can` / `should` | `isSubmitted` |

@@ -93,7 +93,7 @@ docs/ai/            설계와 파이프라인 산출물. 코드와 같은 커밋
 
 - `app/` to `features/` to `shared/` 단방향. feature 간 직접 import 금지
 - barrel export(`index.ts`) 쓰지 않는다
-- **순수 로직은 `react-native` 를 import 하지 않는 모듈에 둔다.** vitest 가 RN 의 Flow 소스를 파싱하지 못한다. `src/shared/layout/breakpoint.ts`(순수)와 `useBreakpoint.ts`(RN)가 그 분리의 예다
+- **순수 로직은 `react-native` 를 import 하지 않는 모듈에 둔다.** vitest 가 RN 의 Flow 소스를 파싱하지 못한다. `src/shared/layout/windowLayout.ts`(순수)와 `useWindowLayout.ts`(RN)가 그 분리의 예다
 
 ## 백엔드 계약
 
